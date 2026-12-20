@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSC3150 上机练习</title>
-<meta name="claude:search" content="操作系统课程期末上机考试的练习页：按天排好的编程题和报告简答题，每题给出题面、框架代码和编辑区，可以分步看提示、检查关键点，再对照逐行注释的参考答案。另有一组找错快问，专练类型转换、指针、运算符优先级、宏和分号等 C 语言常错点。类似 LeetCode 式的刷题页。">
+<meta name="claude:search" content="操作系统（xv6）期末上机考试的练习页：英文题面配中文对照，代码编辑器带括号自动配对、自动缩进和补全，点 Compile &amp; Run 用真实 gcc 编译并运行测试程序，报错下方给出中文解释。另有报告简答题、参考答案、考试模式和 C 语言找错选择题。类似在线判题系统或 LeetCode 式的练习环境。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5a6070,#9aa3b8);
@@ -104,6 +107,37 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
 .opt:disabled{cursor:default}
 .fb{margin-top:12px;padding:10px 14px;border-radius:6px;background:var(--pale)}
 .gtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+.CodeMirror-activeline-background{background:light-dark(#eef1fb,#141a2c)}
+.CodeMirror-gutter.diag{width:16px}
+.dg{width:16px;text-align:center;font:700 13px/1.5 Inter,sans-serif;cursor:pointer}
+.dg.e{color:var(--bad)}.dg.w{color:var(--warn)}
+.cm-err{text-decoration:underline wavy var(--bad);text-decoration-skip-ink:none;text-underline-offset:3px;background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.cm-warnu{text-decoration:underline wavy var(--warn);text-decoration-skip-ink:none;text-underline-offset:3px}
+.CodeMirror-hints{font-family:"JetBrains Mono",Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:40;max-height:16em}
+.CodeMirror-hint{color:var(--ink);padding:2px 10px;border-radius:3px}
+li.CodeMirror-hint-active{background:var(--cob);color:#fff}
+.CodeMirror-dialog{background:var(--pale);color:var(--ink);font-size:14px}
+.CodeMirror-dialog input{font:inherit;color:inherit}
+.CodeMirror-foldgutter{width:14px}
+.CodeMirror-foldmarker{color:var(--cob);text-shadow:none;font-family:inherit}
+.term{background:#0d1117;color:#d6deeb;border:1px solid #273044;border-radius:6px;margin-top:12px;overflow:hidden}
+.term .th{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;padding:8px 12px;background:#161c2a;color:#9aa3b8;font-size:13px}
+.term .th .ok{color:#4fd68a;font-weight:600}.term .th .bad{color:#ff7a6e;font-weight:600}.term .th .warn{color:#f0c060;font-weight:600}
+.term pre{padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:560px;overflow:auto;font-size:13px;line-height:1.5}
+.term .cmd{color:#7fd1ff}.term .e{color:#ff8a7e}.term .w{color:#f0c060}.term .n{color:#8fa8ff}.term .ok{color:#4fd68a}.term .b{font-weight:700}.term .mute{color:#7f889c}
+.term a.loc{color:#e8ebf5;text-decoration:underline;cursor:pointer}
+.term a{color:#8fb4ff}
+.term .zh{display:block;color:#c9d1e3;background:#1a2133;border-left:3px solid #f0c060;padding:4px 10px;margin:2px 0 8px;font:14px/1.5 Inter,"PingFang SC","Noto Sans SC",sans-serif;white-space:normal}
+.btn .k{font-weight:400;font-size:12px;opacity:.8;margin-left:6px}
+.btn:disabled{opacity:.6;cursor:default}
+.titlezh{font-size:15px;color:var(--mute);margin:-4px 0 10px}
+.zhtask{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.zhtask summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-height:28px}
+.extog{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:600;font-size:14px;padding:0 6px;cursor:pointer}
+.extog input{width:20px;height:20px;accent-color:var(--cob)}
+body.exam .noexam{display:none!important}
+.keys{font-size:13px;color:var(--mute);margin:6px 0 0}
+.keys kbd{font:12px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--code)}
 .hide{display:none!important}
 @media(max-width:900px){
  .grid{grid-template-columns:minmax(0,1fr)}
@@ -123,7 +157,7 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
  <div class="row">
   <div>
    <h1>CSC3150 上机练习</h1>
-   <p>四个 project 的代码和报告题全覆盖：读题面，补代码或写答案，检查后再对照参考答案。共 3 天的量。</p>
+   <p>英文题面 + 真实 gcc 编译运行（xv6 的 -Wall -Werror），测试程序当场判对错。报错下面有中文解释。共 3 天的量。</p>
   </div>
   <div class="stats">
    <div class="stat"><b id="sDone">0/0</b><span>已掌握</span></div>
@@ -134,6 +168,7 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
 <nav class="pad"><div class="in" role="tablist">
  <button role="tab" id="tabCode" aria-selected="true">练习题</button>
  <button role="tab" id="tabGrill" aria-selected="false">找错快问</button>
+ <label class="extog" title="只保留编译运行：隐藏提示、答案、关键点检查和中文题面"><input type="checkbox" id="examMode"> 考试模式</label>
 </div></nav>
 
 <main class="pad">
@@ -148,21 +183,26 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
    <div class="pane">
     <div class="meta"><span class="p" id="mProj"></span><span id="mFile"></span></div>
     <h2 id="eTitle"></h2>
+    <p class="titlezh noexam" id="eTitleZh"></p>
     <div class="task" id="eTask"></div>
-    <label for="qa" class="note" id="edLabel">在下面的框架里写代码（Tab 键插入两个空格，内容会自动保存在这个浏览器里）</label>
+    <label for="qa" class="note" id="edLabel"></label>
     <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
     <textarea id="qa" class="qa hide"></textarea>
+    <p class="keys" id="keys"><kbd>⌘/Ctrl</kbd>+<kbd>Enter</kbd> compile &amp; run · <kbd>Tab</kbd> 接受补全 / 缩进 · <kbd>⌘/Ctrl</kbd>+<kbd>/</kbd> 注释 · <kbd>⌘/Ctrl</kbd>+<kbd>D</kbd> 复制本行 · <kbd>⌘/Ctrl</kbd>+<kbd>⌫</kbd> 删除本行 · <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>↑↓</kbd> 移动行 · <kbd>⌘/Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> 整理缩进 · <kbd>⌘/Ctrl</kbd>+<kbd>F</kbd> 查找</p>
     <div class="bar">
-     <button class="btn pri" id="bCheck">检查关键点</button>
-     <button class="btn" id="bHint">给我一个提示</button>
-     <button class="btn" id="bAns">看参考答案</button>
+     <button class="btn pri" id="bRun">Compile &amp; Run<span class="k">⌘/Ctrl+Enter</span></button>
+     <button class="btn" id="bCopySrc">Copy full source</button>
+     <button class="btn noexam" id="bCheck">检查关键点</button>
+     <button class="btn noexam" id="bHint">给我一个提示</button>
+     <button class="btn noexam" id="bAns">看参考答案</button>
      <button class="btn" id="bReset">重置为框架</button>
      <button class="btn" id="bDone">标记已掌握</button>
     </div>
-    <p class="note" id="chkNote">检查只看关键调用、顺序和常见写法，不会编译代码。通过了也建议对照一遍答案。</p>
-    <div class="box hide" id="oCheck"><h3>检查结果</h3><ul class="chk" id="chk"></ul></div>
-    <div class="box hide" id="oHint"><h3>提示</h3><div id="hints"></div></div>
-    <div class="box ans hide" id="oAns"><h3 id="ansTitle">参考答案（逐行注释）</h3><pre><code id="ans"></code></pre><h3 style="margin-top:14px">易错点</h3><ul class="pits" id="pits"></ul></div>
+    <div class="term hide" id="oRun" aria-live="polite"><div class="th"><span id="runInfo"></span><span id="runStat"></span></div><pre id="runOut"></pre></div>
+    <p class="note noexam" id="chkNote"></p>
+    <div class="box hide noexam" id="oCheck"><h3>检查结果</h3><ul class="chk" id="chk"></ul></div>
+    <div class="box hide noexam" id="oHint"><h3>提示</h3><div id="hints"></div></div>
+    <div class="box ans hide noexam" id="oAns"><h3 id="ansTitle">参考答案（逐行注释）</h3><pre><code id="ans"></code></pre><h3 style="margin-top:14px">易错点</h3><ul class="pits" id="pits"></ul></div>
     <div class="nav2"><button class="btn" id="bPrev">上一题</button><button class="btn" id="bNext">下一题</button></div>
    </div>
   </div>
@@ -181,15 +221,28 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
  </section>
 </main>
 
+<script type="application/json" id="harness">{"blocks": {"TESTLIB": "#pragma GCC diagnostic ignored \"-Wunused-function\"\n#pragma GCC diagnostic ignored \"-Wunused-variable\"\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <signal.h>\n#include <unistd.h>\n#include <setjmp.h>\n#include <time.h>\n#include <errno.h>\nstatic int t_pass, t_fail;\nstatic void t_ok(int c, const char *msg) {\n  if (c) { t_pass++; printf(\"  [PASS] %s\\n\", msg); }\n  else   { t_fail++; printf(\"  [FAIL] %s\\n\", msg); }\n}\nstatic void t_eq(long long got, long long exp, const char *msg) {\n  if (got == exp) { t_pass++; printf(\"  [PASS] %s\\n\", msg); }\n  else { t_fail++; printf(\"  [FAIL] %s  (got %lld, expected %lld)\\n\", msg, got, exp); }\n}\nstatic void t_sec(const char *name) { printf(\"\\n== %s ==\\n\", name); }\nstatic void t_alarm(int s) { (void)s; static const char m[] = \"\\n[TIMEOUT] still running after 4 seconds: probably a deadlock (condition never becomes true, missing unlock/wakeup) or an infinite loop\\n\"; write(1, m, sizeof m - 1); _exit(124); }\nstatic void t_segv(int s) { (void)s; static const char m[] = \"\\n[CRASH] Segmentation fault: NULL/dangling pointer dereference, out-of-bounds index, or an integer used as a pointer\\n\"; write(1, m, sizeof m - 1); _exit(139); }\nstatic void t_start(void) {\n  setvbuf(stdout, NULL, _IONBF, 0);\n  signal(SIGALRM, t_alarm); alarm(4);\n  signal(SIGSEGV, t_segv); signal(SIGBUS, t_segv);\n}\nstatic int t_finish(void) {\n  printf(\"\\nResult: %d passed, %d failed%s\\n\", t_pass, t_fail, t_fail ? \"\" : \"  -- ALL TESTS PASSED\");\n  return t_fail ? 1 : 0;\n}\n", "KTYPES": "#line 1 \"kernel/types.h\"\ntypedef unsigned int   uint;\ntypedef unsigned short ushort;\ntypedef unsigned char  uchar;\ntypedef unsigned char uint8;\ntypedef unsigned short uint16;\ntypedef unsigned int  uint32;\ntypedef unsigned long uint64;\ntypedef uint64 pde_t;\n", "KVM": "#line 1 \"kernel/riscv.h\"\n#define PGSIZE 4096\n#define PGSHIFT 12\n#define PGROUNDUP(sz)  (((sz)+PGSIZE-1) & ~(PGSIZE-1))\n#define PGROUNDDOWN(a) (((a)) & ~(PGSIZE-1))\n#define PTE_V (1L << 0)\n#define PTE_R (1L << 1)\n#define PTE_W (1L << 2)\n#define PTE_X (1L << 3)\n#define PTE_U (1L << 4)\n#define PTE_A (1L << 6)\n#define PTE_D (1L << 7)\n#define PA2PTE(pa) ((((uint64)pa) >> 12) << 10)\n#define PTE2PA(pte) (((pte) >> 10) << 12)\n#define PTE_FLAGS(pte) ((pte) & 0x3FF)\n#define MAXVA (1L << (9 + 9 + 9 + 12 - 1))\ntypedef uint64 pte_t;\ntypedef uint64 *pagetable_t;\n#line 1 \"kernel/memlayout.h\"\n#define TRAMPOLINE (MAXVA - PGSIZE)\n#define TRAPFRAME (TRAMPOLINE - PGSIZE)\n#define USYSCALL (TRAPFRAME - PGSIZE)\n#define UTOP USYSCALL\n#define MAX_STACK_PAGES 16\n#define STACK_TOP (USYSCALL - PGSIZE)\n#define STACK_LIMIT (STACK_TOP - MAX_STACK_PAGES * PGSIZE)\n#line 1 \"kernel/proc.h\"\nstruct proc { int pid; uint64 sz; pagetable_t pagetable; int killed; };\n#line 1 \"kernel/defs.h\"\n#include <string.h>\nvoid            panic(char *) __attribute__((noreturn));\nvoid*           kalloc(void);\nvoid            kfree(void *);\nstruct proc*    myproc(void);\nvoid            argint(int, int*);\nvoid            argaddr(int, uint64 *);\npte_t*          walk(pagetable_t, uint64, int);\nint             mappages(pagetable_t, uint64, uint64, uint64, int);\nvoid            uvmunmap(pagetable_t, uint64, uint64, int);\nvoid            uvmfree(pagetable_t, uint64);\nuint64          uvmalloc(pagetable_t, uint64, uint64, int);\nuint64          uvmdealloc(pagetable_t, uint64, uint64);\nint             ismapped(pagetable_t, uint64);\nuint64          vmfault(pagetable_t, uint64, uint64, int);\nint             copyout(pagetable_t, uint64, uint64, char *, uint64);\nint             copyin(pagetable_t, uint64, char *, uint64, uint64);\nvoid            sfence_vma(void);\nint             growproc(int);\n", "VMMOCK": "/* ---------- 模拟的物理内存和页表（测试用） ---------- */\n#define NMAP 8192\nstatic struct { pagetable_t pt; uint64 va; pte_t pte; int used; } m_map[NMAP];\nstatic int m_kalloc_n, m_kfree_n, m_kalloc_fail_after = -1, m_mappages_fail, m_sfence_n;\nstatic struct proc m_proc;\nstatic jmp_buf m_panic_jb; static int m_panic_armed; static char m_panic_msg[128];\nvoid panic(char *s) {\n  snprintf(m_panic_msg, sizeof m_panic_msg, \"%s\", s);\n  if (m_panic_armed) longjmp(m_panic_jb, 1);\n  printf(\"\\n[PANIC] %s\\n\", s); exit(3);\n}\nstruct proc *myproc(void) { return &m_proc; }\nvoid sfence_vma(void) { m_sfence_n++; }\nstatic int m_find(pagetable_t pt, uint64 va, int create) {\n  va = PGROUNDDOWN(va);\n  int freei = -1;\n  for (int i = 0; i < NMAP; i++) {\n    if (m_map[i].used && m_map[i].pt == pt && m_map[i].va == va) return i;\n    if (!m_map[i].used && freei < 0) freei = i;\n  }\n  if (!create || freei < 0) return -1;\n  m_map[freei].used = 1; m_map[freei].pt = pt; m_map[freei].va = va; m_map[freei].pte = 0;\n  return freei;\n}\npte_t *walk(pagetable_t pt, uint64 va, int alloc) {\n  if (va >= MAXVA) panic(\"walk\");\n  int i = m_find(pt, va, alloc);\n  return i < 0 ? 0 : &m_map[i].pte;\n}\nvoid *kalloc(void) {\n  if (m_kalloc_fail_after == 0) return 0;\n  if (m_kalloc_fail_after > 0) m_kalloc_fail_after--;\n  void *p = aligned_alloc(PGSIZE, PGSIZE);\n  memset(p, 5, PGSIZE);              /* 和 xv6 一样填垃圾值 */\n  m_kalloc_n++;\n  return p;\n}\nvoid kfree(void *pa) {\n  if (((uint64)pa % PGSIZE) != 0) panic(\"kfree\");\n  memset(pa, 1, PGSIZE);\n  free(pa); m_kfree_n++;\n}\nint ismapped(pagetable_t pt, uint64 va) {\n  int i = m_find(pt, va, 0);\n  return i >= 0 && (m_map[i].pte & PTE_V);\n}\nint mappages(pagetable_t pt, uint64 va, uint64 size, uint64 pa, int perm) {\n  if ((va % PGSIZE) != 0) panic(\"mappages: va not aligned\");\n  if ((size % PGSIZE) != 0) panic(\"mappages: size not aligned\");\n  if (size == 0) panic(\"mappages: size\");\n  if (m_mappages_fail) return -1;\n  for (uint64 a = va; a < va + size; a += PGSIZE, pa += PGSIZE) {\n    pte_t *pte = walk(pt, a, 1);\n    if (*pte & PTE_V) panic(\"mappages: remap\");\n    *pte = PA2PTE(pa) | perm | PTE_V;\n  }\n  return 0;\n}\nvoid uvmunmap(pagetable_t pt, uint64 va, uint64 npages, int do_free) {\n  if ((va % PGSIZE) != 0) panic(\"uvmunmap: not aligned\");\n  for (uint64 a = va; a < va + npages * PGSIZE; a += PGSIZE) {\n    pte_t *pte = walk(pt, a, 0);\n    if (pte == 0 || (*pte & PTE_V) == 0) continue;\n    if (do_free) kfree((void *)PTE2PA(*pte));\n    *pte = 0;\n  }\n}\nstatic int m_uvmfree_called; static uint64 m_uvmfree_sz;\nvoid uvmfree(pagetable_t pt, uint64 sz) {\n  m_uvmfree_called = 1; m_uvmfree_sz = sz;\n  if (sz > 0) uvmunmap(pt, 0, PGROUNDUP(sz) / PGSIZE, 1);\n}\nuint64 uvmalloc(pagetable_t pt, uint64 oldsz, uint64 newsz, int xperm) {\n  if (newsz < oldsz) return oldsz;\n  oldsz = PGROUNDUP(oldsz);\n  for (uint64 a = oldsz; a < newsz; a += PGSIZE) {\n    char *mem = kalloc();\n    if (mem == 0) { if (a > oldsz) uvmunmap(pt, oldsz, (a - oldsz) / PGSIZE, 1); return 0; }\n    memset(mem, 0, PGSIZE);\n    if (mappages(pt, a, PGSIZE, (uint64)mem, PTE_R | PTE_U | xperm) != 0) { kfree(mem); return 0; }\n  }\n  return newsz;\n}\nuint64 uvmdealloc(pagetable_t pt, uint64 oldsz, uint64 newsz) {\n  if (newsz >= oldsz) return oldsz;\n  if (PGROUNDUP(newsz) < PGROUNDUP(oldsz))\n    uvmunmap(pt, PGROUNDUP(newsz), (PGROUNDUP(oldsz) - PGROUNDUP(newsz)) / PGSIZE, 1);\n  return newsz;\n}\n/* 把用户虚拟地址翻译成模拟物理内存里的指针，没映射返回 0 */\nstatic char *m_uva(pagetable_t pt, uint64 va) {\n  int i = m_find(pt, va, 0);\n  if (i < 0 || !(m_map[i].pte & PTE_V)) return 0;\n  return (char *)PTE2PA(m_map[i].pte) + (va % PGSIZE);\n}\nint copyout(pagetable_t pt, uint64 psz, uint64 dst, char *src, uint64 len) {\n  (void)psz;\n  for (uint64 k = 0; k < len; k++) {\n    char *p = m_uva(pt, dst + k);\n    if (p == 0) return -1;\n    *p = src[k];\n  }\n  return 0;\n}\nint copyin(pagetable_t pt, uint64 psz, char *dst, uint64 src, uint64 len) {\n  (void)psz;\n  for (uint64 k = 0; k < len; k++) {\n    char *p = m_uva(pt, src + k);\n    if (p == 0) return -1;\n    dst[k] = *p;\n  }\n  return 0;\n}\nstatic int m_count_mapped(pagetable_t pt) {\n  int n = 0;\n  for (int i = 0; i < NMAP; i++) if (m_map[i].used && m_map[i].pt == pt && (m_map[i].pte & PTE_V)) n++;\n  return n;\n}\nstatic void m_reset(void) {\n  for (int i = 0; i < NMAP; i++) {\n    m_map[i].used = 0;\n  }\n  m_kalloc_n = m_kfree_n = 0; m_kalloc_fail_after = -1; m_mappages_fail = 0; m_sfence_n = 0;\n}\n/* 给页表 pt 的 va 映射一页新内存，内容填 fill */\nstatic char *m_mapnew(pagetable_t pt, uint64 va, int perm, int fill) {\n  char *p = aligned_alloc(PGSIZE, PGSIZE);\n  memset(p, fill, PGSIZE);\n  pte_t *pte = walk(pt, va, 1);\n  *pte = PA2PTE(p) | perm | PTE_V;\n  return p;\n}\n", "P1PRE": "#line 1 \"include/sync_utils.h\"\n#include <stdio.h>\n#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n#include <pthread.h>\n#include <semaphore.h>\n#include <unistd.h>\n\ntypedef struct {\n  int tray_id;\n  int student_id;\n} food_tray_t;\n\n#define RWM_WRITER_BATCH 2\n#define RWM_PHASE_WRITER 0\n#define RWM_PHASE_READER 1\n", "BBT": "typedef struct {\n  food_tray_t **buf;\n  int cap;\n  int head;\n  int tail;\n  int count;\n  sem_t empty;\n  sem_t full;\n  pthread_mutex_t m;\n} bb_t;\nint  bb_init(bb_t *q, int capacity);\nvoid bb_destroy(bb_t *q);\nvoid bb_put(bb_t *q, food_tray_t *tray);\nfood_tray_t *bb_take(bb_t *q);\nint  bb_count(bb_t *q);\n", "RWT": "typedef struct {\n  pthread_mutex_t m;\n  sem_t wlock;\n  int readers;\n  int readers_waiting;\n  int writers_waiting;\n  bool writer_active;\n  pthread_cond_t ok_to_read;\n} rwlock_t;\nint  rw_init(rwlock_t *rw);\nvoid rw_destroy(rwlock_t *rw);\nvoid rw_rlock(rwlock_t *rw);\nvoid rw_runlock(rwlock_t *rw);\nvoid rw_wlock(rwlock_t *rw);\nvoid rw_wunlock(rwlock_t *rw);\n", "RWMT": "typedef struct {\n  pthread_mutex_t m;\n  pthread_cond_t ok_to_read, ok_to_write;\n  int AR, WR, AW, WW;\n  int writer_batch_count;\n  int phase;\n} rwlock_monitor_t;\nint  rwm_init(rwlock_monitor_t *rw);\nvoid rwm_destroy(rwlock_monitor_t *rw);\nvoid rwm_rlock(rwlock_monitor_t *rw);\nvoid rwm_runlock(rwlock_monitor_t *rw);\nvoid rwm_wlock(rwlock_monitor_t *rw);\nvoid rwm_wunlock(rwlock_monitor_t *rw);\n", "P2PRE": "/*@KTYPES*/\n#line 1 \"kernel/policy.h\"\n#define P2_HIGH  2\n#define P2_LOW   4\n#define P2_BOOST 50\nstruct sched_entry {\n  int runnable;\n  int level;\n  unsigned long long order;\n};\nstruct sched_state {\n  int level;\n  int used;\n};\nint  policy_pick(const struct sched_entry *entry, int n);\nint  policy_tick(struct sched_state *s);\nvoid policy_wake(struct sched_state *s);\nint  policy_boost_due(unsigned int elapsed);\nvoid policy_boost(struct sched_state *s);\n", "FSPRE": "/*@KTYPES*/\n#line 1 \"kernel/param.h\"\n#define NDEV         10\n#define MAXPATH      128\n#line 1 \"kernel/fs.h\"\n#define BSIZE 1024\n#define NDIRECT 10\n#define NINDIRECT (BSIZE / sizeof(uint))\n#define DNINDIRECT (NINDIRECT * NINDIRECT)\n#define MAXFILE (NDIRECT + NINDIRECT + 2 * DNINDIRECT)\n#line 1 \"kernel/stat.h\"\n#define T_DIR     1\n#define T_FILE    2\n#define T_DEVICE  3\n#define T_SYMLINK 4\n#line 1 \"kernel/fcntl.h\"\n#define O_RDONLY   0x000\n#define O_WRONLY   0x001\n#define O_RDWR     0x002\n#define O_CREATE   0x200\n#define O_TRUNC    0x400\n#define O_NOFOLLOW 0x800\n#line 1 \"kernel/buf.h\"\nstruct buf {\n  int valid;\n  int disk;\n  uint dev;\n  uint blockno;\n  uint refcnt;\n  uchar data[BSIZE];\n};\n#line 1 \"kernel/file.h\"\nstruct file {\n  enum { FD_NONE, FD_PIPE, FD_INODE, FD_DEVICE } type;\n  int ref;\n  char readable;\n  char writable;\n  struct inode *ip;\n  uint off;\n  short major;\n};\nstruct inode {\n  uint dev;\n  uint inum;\n  int ref;\n  int valid;\n  short type;\n  short major;\n  short minor;\n  short nlink;\n  uint size;\n  uint addrs[NDIRECT+3];\n};\n#line 1 \"kernel/defs.h\"\n#include <string.h>\nvoid            panic(char *) __attribute__((noreturn));\nstruct buf*     bread(uint, uint);\nvoid            brelse(struct buf*);\nvoid            log_write(struct buf*);\nvoid            begin_op(void);\nvoid            end_op(void);\nuint            balloc(uint dev);\nvoid            bfree(int dev, uint b);\nvoid            iupdate(struct inode*);\nvoid            ilock(struct inode*);\nvoid            iunlock(struct inode*);\nvoid            iunlockput(struct inode*);\nvoid            iput(struct inode*);\nvoid            itrunc(struct inode*);\nstruct inode*   namei(char*);\nint             readi(struct inode*, int, uint64, uint, uint);\nint             writei(struct inode*, int, uint64, uint, uint);\nint             argstr(int, char*, int);\nvoid            argint(int, int*);\nstruct file*    filealloc(void);\nvoid            fileclose(struct file*);\nstruct inode*   create(char *path, short type, short major, short minor);\nint             fdalloc(struct file *f);\n", "DISKMOCK": "/* ---------- 模拟的磁盘和 buffer cache（测试用） ---------- */\n#define NBLK 2048\nstatic struct { uint blockno; struct buf b; uchar snap[BSIZE]; int held, logged; } d_blk[NBLK];\nstatic int d_nblk, d_outstanding, d_unlogged, d_balloc_n, d_bfree_n, d_double_free, d_bad_free, d_balloc_fail;\nstatic uint d_next = 1000;\nstatic int d_freed[NBLK];\nstatic jmp_buf d_panic_jb; static int d_panic_armed;\nvoid panic(char *s) {\n  if (d_panic_armed) longjmp(d_panic_jb, 1);\n  printf(\"\\n[PANIC] %s\\n\", s); exit(3);\n}\nstatic int d_idx(uint b) {\n  for (int i = 0; i < d_nblk; i++) if (d_blk[i].blockno == b) return i;\n  return -1;\n}\nuint balloc(uint dev) {\n  (void)dev;\n  if (d_balloc_fail) return 0;\n  if (d_nblk >= NBLK) { printf(\"[FAIL] too many blocks allocated (infinite loop?)\\n\"); exit(2); }\n  int i = d_nblk++;\n  d_blk[i].blockno = d_next++;\n  memset(d_blk[i].b.data, 0, BSIZE);\n  d_balloc_n++;\n  return d_blk[i].blockno;\n}\nvoid bfree(int dev, uint b) {\n  (void)dev;\n  int i = d_idx(b);\n  if (i < 0) { d_bad_free++; return; }\n  if (d_freed[i]) d_double_free++;\n  d_freed[i] = 1; d_bfree_n++;\n}\nstruct buf *bread(uint dev, uint b) {\n  int i = d_idx(b);\n  if (i < 0) { printf(\"\\n[FAIL] bread of block %u, which was never allocated (wrong block number?)\\n\", b); exit(2); }\n  if (d_blk[i].held) { printf(\"\\n[FAIL] block %u was bread twice without brelse (this deadlocks in xv6)\\n\", b); exit(2); }\n  d_blk[i].held = 1; d_blk[i].logged = 0;\n  memcpy(d_blk[i].snap, d_blk[i].b.data, BSIZE);\n  d_blk[i].b.dev = dev; d_blk[i].b.blockno = b;\n  d_outstanding++;\n  return &d_blk[i].b;\n}\nvoid log_write(struct buf *bp) {\n  for (int i = 0; i < d_nblk; i++) if (&d_blk[i].b == bp) { d_blk[i].logged = 1; return; }\n}\nvoid brelse(struct buf *bp) {\n  for (int i = 0; i < d_nblk; i++) if (&d_blk[i].b == bp) {\n    if (!d_blk[i].held) { printf(\"\\n[FAIL] brelse of a buf that is not held\\n\"); exit(2); }\n    if (memcmp(d_blk[i].snap, bp->data, BSIZE) != 0 && !d_blk[i].logged) d_unlogged++;\n    d_blk[i].held = 0; d_outstanding--;\n    return;\n  }\n  printf(\"\\n[FAIL] brelse argument is not a buf returned by bread\\n\"); exit(2);\n}\nstatic int d_iupdate_n;\nvoid iupdate(struct inode *ip) { (void)ip; d_iupdate_n++; }\nstatic uint *d_data(uint b) { int i = d_idx(b); return i < 0 ? 0 : (uint *)d_blk[i].b.data; }\n", "FSMOCK": "/* ---------- 模拟的 inode、路径和日志（测试用） ---------- */\n#define NI 40\nstatic struct inode f_ino[NI];\nstatic char f_name[NI][MAXPATH];\nstatic char f_data[NI][MAXPATH + 8];\nstatic int f_len[NI], f_locked[NI], f_n;\nstatic int f_op_depth, f_op_bad, f_lock_bad, f_create_n, f_writei_short;\nstatic const char *f_args[2]; static int f_argint[2]; static int f_argfail;\nstatic jmp_buf f_jb; static char f_err[200];\n__attribute__((noreturn)) static void f_die(const char *msg) { snprintf(f_err, sizeof f_err, \"%s\", msg); longjmp(f_jb, 1); }\nvoid panic(char *s) { f_die(s); }\nstatic int f_idx(struct inode *ip) {\n  int i = (int)(ip - f_ino);\n  if (ip == 0 || i < 0 || i >= f_n) f_die(\"pointer passed to an inode function is not a valid inode (NULL or dangling pointer)\");\n  return i;\n}\nstatic struct inode *f_new(const char *name, short type, const char *data) {\n  int i = f_n++;\n  memset(&f_ino[i], 0, sizeof f_ino[i]);\n  f_ino[i].inum = i + 1; f_ino[i].type = type; f_ino[i].dev = 1;\n  snprintf(f_name[i], MAXPATH, \"%s\", name);\n  f_len[i] = 0; f_locked[i] = 0;\n  if (data) { f_len[i] = (int)strlen(data) + 1; memcpy(f_data[i], data, f_len[i]); }\n  return &f_ino[i];\n}\nstatic void f_reset(void) { f_n = 0; f_op_depth = f_op_bad = f_lock_bad = f_create_n = 0; f_writei_short = 0; f_argfail = 0; }\nvoid begin_op(void) { f_op_depth++; }\nvoid end_op(void) { if (f_op_depth <= 0) { f_op_bad++; return; } f_op_depth--; }\nint argstr(int n, char *buf, int max) {\n  if (f_argfail) return -1;\n  snprintf(buf, max, \"%s\", f_args[n]);\n  return (int)strlen(buf);\n}\nvoid argint(int n, int *ip) { *ip = f_argint[n]; }\nstruct inode *namei(char *path) {\n  if (f_op_depth <= 0) f_op_bad++;\n  for (int i = 0; i < f_n; i++) if (strcmp(f_name[i], path) == 0) { f_ino[i].ref++; return &f_ino[i]; }\n  return 0;\n}\nvoid ilock(struct inode *ip) {\n  int i = f_idx(ip);\n  if (f_locked[i]) f_die(\"ilock on an inode that is already locked -- in xv6 this sleeps forever (deadlock). For a link pointing to itself, iunlockput the old inode before ilock-ing the next\");\n  f_locked[i] = 1;\n}\nvoid iunlock(struct inode *ip) { int i = f_idx(ip); if (!f_locked[i]) f_die(\"iunlock on an inode that is not locked\"); f_locked[i] = 0; }\nvoid iput(struct inode *ip) { int i = f_idx(ip); if (f_ino[i].ref <= 0) f_die(\"iput called more times than references held\"); f_ino[i].ref--; }\nvoid iunlockput(struct inode *ip) { iunlock(ip); iput(ip); }\nstruct inode *create(char *path, short type, short major, short minor) {\n  (void)major; (void)minor;\n  f_create_n++;\n  if (f_op_depth <= 0) f_op_bad++;\n  for (int i = 0; i < f_n; i++) if (strcmp(f_name[i], path) == 0) return 0;\n  struct inode *ip = f_new(path, type, 0);\n  ip->ref = 1; f_locked[ip - f_ino] = 1;\n  return ip;\n}\nint readi(struct inode *ip, int user_dst, uint64 dst, uint off, uint n) {\n  int i = f_idx(ip);\n  if (user_dst) f_die(\"readi: user_dst should be 0 (destination is a kernel array)\");\n  if (!f_locked[i]) f_die(\"readi: inode must be locked first\");\n  if ((int)off >= f_len[i]) return 0;\n  int m = f_len[i] - (int)off; if ((uint)m > n) m = (int)n;\n  memcpy((char *)dst, f_data[i] + off, m);\n  return m;\n}\nint writei(struct inode *ip, int user_src, uint64 src, uint off, uint n) {\n  int i = f_idx(ip);\n  if (user_src) f_die(\"writei: user_src should be 0 (source is a kernel array)\");\n  if (!f_locked[i]) f_die(\"writei: inode must be locked first\");\n  if (off + n > MAXPATH + 8) f_die(\"writei: write too long\");\n  if (f_writei_short) n = n / 2;\n  memcpy(f_data[i] + off, (char *)src, n);\n  if ((int)(off + n) > f_len[i]) f_len[i] = off + n;\n  return (int)n;\n}\nstatic struct file f_files[8]; static int f_nfile;\nstruct file *filealloc(void) { struct file *f = &f_files[f_nfile++ % 8]; memset(f, 0, sizeof *f); f->ref = 1; return f; }\nvoid fileclose(struct file *f) { f->ref = 0; }\nstatic struct file *f_ofile[16];\nint fdalloc(struct file *f) { for (int i = 3; i < 16; i++) if (!f_ofile[i]) { f_ofile[i] = f; return i; } return -1; }\nstatic int t_itrunc_n;\nvoid itrunc(struct inode *ip) { (void)ip; t_itrunc_n++; }\nstatic int f_any_locked(void) { for (int i = 0; i < f_n; i++) if (f_locked[i]) return 1; return 0; }\nstatic int f_refs_except(struct inode *keep) { int s = 0; for (int i = 0; i < f_n; i++) if (&f_ino[i] != keep) s += f_ino[i].ref; return s; }\n"}, "ex": {"p2pick": {"file": "kernel/policy.c", "test": "policy_test.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@P2PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  t_sec(\"policy_pick\");\n  struct sched_entry e0[1] = {{0, 0, 0}};\n  t_eq(policy_pick(e0, 0), -1, \"n == 0 returns -1\");\n  struct sched_entry e1[3] = {{0, 0, 1}, {0, 1, 2}, {0, 0, 3}};\n  t_eq(policy_pick(e1, 3), -1, \"none runnable returns -1\");\n  struct sched_entry e2[3] = {{1, 1, 1}, {1, 0, 5}, {1, 0, 3}};\n  t_eq(policy_pick(e2, 3), 2, \"lower level first; within a level, smallest order\");\n  struct sched_entry e3[3] = {{0, 0, 1}, {1, 1, 9}, {1, 1, 4}};\n  t_eq(policy_pick(e3, 3), 2, \"skips non-runnable Q0 entry, smallest order in Q1\");\n  struct sched_entry e4[2] = {{1, 1, 1}, {1, 0, 100}};\n  t_eq(policy_pick(e4, 2), 1, \"Q0 always before Q1, even with a larger order\");\n  struct sched_entry e5[2] = {{1, 0, 0x100000003ULL}, {1, 0, 5}};\n  t_eq(policy_pick(e5, 2), 1, \"order is unsigned long long; do not truncate to int\");\n  struct sched_entry e6[1] = {{1, 1, 7}};\n  t_eq(policy_pick(e6, 1), 0, \"single runnable entry returns 0\");\n  struct sched_entry copy[3];\n  memcpy(copy, e2, sizeof e2);\n  policy_pick(e2, 3);\n  t_ok(memcmp(copy, e2, sizeof e2) == 0, \"entry array not modified\");\n  return t_finish();\n}\n"}, "p2tick": {"file": "kernel/policy.c", "test": "policy_test.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@P2PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  t_sec(\"policy_tick：Q0\");\n  struct sched_state s = {0, 0};\n  t_eq(policy_tick(&s), 0, \"Q0 tick 1 returns 0\");\n  t_eq(s.used, 1, \"used becomes 1\");\n  t_eq(s.level, 0, \"still in Q0\");\n  t_eq(policy_tick(&s), 1, \"Q0 tick 2 uses up the budget, returns 1\");\n  t_eq(s.level, 1, \"demoted to Q1\");\n  t_eq(s.used, 0, \"used reset to 0\");\n  t_sec(\"policy_tick：Q1\");\n  t_eq(policy_tick(&s), 0, \"Q1 tick 1 returns 0\");\n  t_eq(policy_tick(&s), 0, \"Q1 tick 2 returns 0\");\n  t_eq(policy_tick(&s), 0, \"Q1 tick 3 returns 0\");\n  t_eq(policy_tick(&s), 1, \"Q1 tick 4 uses up the budget, returns 1\");\n  t_eq(s.level, 1, \"stays in Q1 after using up Q1 (no third level)\");\n  t_eq(s.used, 0, \"used reset to 0\");\n  t_sec(\"policy_wake\");\n  struct sched_state w = {0, 1};\n  policy_wake(&w);\n  t_ok(w.level == 0 && w.used == 1, \"level and used unchanged on wakeup\");\n  t_eq(policy_tick(&w), 1, \"one more tick after waking uses up Q0 (budget accumulates)\");\n  return t_finish();\n}\n"}, "p2boost": {"file": "kernel/policy.c", "test": "policy_test.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@P2PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  t_sec(\"policy_boost_due\");\n  t_eq(policy_boost_due(0), 0, \"elapsed = 0: no boost\");\n  t_eq(policy_boost_due(50), 1, \"50: boost\");\n  t_eq(policy_boost_due(100), 1, \"100: boost\");\n  t_eq(policy_boost_due(150), 1, \"150: boost\");\n  t_eq(policy_boost_due(49), 0, \"49: no boost\");\n  t_eq(policy_boost_due(51), 0, \"51: no boost\");\n  t_eq(policy_boost_due(25), 0, \"25: no boost\");\n  t_eq(policy_boost_due(4000000000u), 1, \"large elapsed (unsigned) still correct\");\n  t_sec(\"policy_boost\");\n  struct sched_state s = {1, 3};\n  policy_boost(&s);\n  t_ok(s.level == 0 && s.used == 0, \"back to Q0, used reset\");\n  policy_boost(&s);\n  t_ok(s.level == 0 && s.used == 0, \"calling it again changes nothing\");\n  return t_finish();\n}\n"}, "p1bbinit": {"file": "src/sync_utils.c", "test": "test_bb_init.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  bb_t q;\n  int v = -1;\n  t_sec(\"bb_init argument checks\");\n  t_eq(bb_init(NULL, 4), -1, \"q == NULL returns -1\");\n  t_eq(bb_init(&q, 0), -1, \"capacity == 0 returns -1\");\n  t_eq(bb_init(&q, -3), -1, \"capacity < 0 returns -1\");\n  t_sec(\"bb_init normal case (test accesses fields buf cap head tail count empty full m)\");\n  memset(&q, 0x7f, sizeof q);\n  t_eq(bb_init(&q, 4), 0, \"bb_init(&q, 4) returns 0\");\n  t_ok(q.buf != NULL, \"buf allocated\");\n  t_eq(q.cap, 4, \"cap == 4\");\n  t_ok(q.head == 0 && q.tail == 0 && q.count == 0, \"head, tail and count are 0\");\n  food_tray_t t1 = {1, 1};\n  q.buf[3] = &t1;   /* 数组至少要能放 4 个 food_tray_t* */\n  t_ok(q.buf[3] == &t1, \"buf elements are food_tray_t*, indices 0..3 usable\");\n  sem_getvalue(&q.empty, &v);\n  t_eq(v, 4, \"empty starts at capacity\");\n  sem_getvalue(&q.full, &v);\n  t_eq(v, 0, \"full starts at 0\");\n  t_eq(pthread_mutex_trylock(&q.m), 0, \"mutex initialized and lockable\");\n  pthread_mutex_unlock(&q.m);\n  bb_destroy(&q);\n  t_ok(1, \"bb_destroy does not crash\");\n  bb_destroy(NULL);\n  t_ok(1, \"bb_destroy(NULL) does not crash\");\n  return t_finish();\n}\n"}, "p1bbput": {"file": "src/sync_utils.c", "test": "test_bb.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n/*@BBT*/\nint bb_init(bb_t *q, int capacity) {\n  if (q == NULL || capacity <= 0) return -1;\n  q->buf = calloc(capacity, sizeof(food_tray_t*));\n  if (q->buf == NULL) return -1;\n  q->cap = capacity;\n  q->head = q->tail = q->count = 0;\n  sem_init(&q->empty, 0, capacity);\n  sem_init(&q->full, 0, 0);\n  pthread_mutex_init(&q->m, NULL);\n  return 0;\n}\nvoid bb_destroy(bb_t *q) {\n  pthread_mutex_destroy(&q->m);\n  sem_destroy(&q->full);\n  sem_destroy(&q->empty);\n  free(q->buf);\n}\n", "post": "/*@TESTLIB*/\nstatic bb_t Q;\nstatic food_tray_t trays[4000];\nstatic volatile int took_done;\nstatic void *taker(void *a) { (void)a; bb_take(&Q); took_done = 1; return NULL; }\nstatic void *producer(void *a) {\n  int base = *(int *)a;\n  for (int i = 0; i < 1000; i++) bb_put(&Q, &trays[base + i]);\n  return NULL;\n}\nstatic long long consumed_sum; static pthread_mutex_t cs_m = PTHREAD_MUTEX_INITIALIZER;\nstatic void *consumer(void *a) {\n  (void)a; long long s = 0;\n  for (int i = 0; i < 1000; i++) { food_tray_t *t = bb_take(&Q); if (t) s += t->tray_id; }\n  pthread_mutex_lock(&cs_m); consumed_sum += s; pthread_mutex_unlock(&cs_m);\n  return NULL;\n}\nint main(void) {\n  t_start();\n  for (int i = 0; i < 4000; i++) trays[i].tray_id = i;\n  int v;\n  t_sec(\"Single thread: FIFO\");\n  bb_init(&Q, 3);\n  bb_put(&Q, &trays[1]); bb_put(&Q, &trays[2]); bb_put(&Q, &trays[3]);\n  t_eq(bb_count(&Q), 3, \"bb_count == 3 after 3 puts\");\n  sem_getvalue(&Q.empty, &v); t_eq(v, 0, \"empty == 0 when full\");\n  sem_getvalue(&Q.full, &v);  t_eq(v, 3, \"full == 3\");\n  t_ok(bb_take(&Q) == &trays[1], \"first take returns the first item put\");\n  t_ok(bb_take(&Q) == &trays[2], \"second take returns the second item put\");\n  t_eq(bb_count(&Q), 1, \"bb_count == 1 after 2 takes\");\n  t_sec(\"Circular indices\");\n  int ok = 1;\n  for (int i = 10; i < 20; i++) { bb_put(&Q, &trays[i]); if (bb_take(&Q) != &trays[i - 10 == 0 ? 3 : i - 1]) ok = 0; }\n  t_ok(ok, \"order still correct after wrapping around\");\n  t_ok(Q.head >= 0 && Q.head < 3 && Q.tail >= 0 && Q.tail < 3, \"head and tail stay in [0, cap) (uses % cap)\");\n  bb_take(&Q);\n  t_eq(bb_count(&Q), 0, \"bb_count == 0 after taking everything\");\n  t_sec(\"Blocking\");\n  pthread_t th;\n  took_done = 0;\n  pthread_create(&th, NULL, taker, NULL);\n  usleep(150000);\n  t_ok(!took_done, \"bb_take blocks when empty\");\n  bb_put(&Q, &trays[5]);\n  pthread_join(th, NULL);\n  t_ok(took_done, \"bb_take returns after a put\");\n  bb_destroy(&Q);\n  t_sec(\"2 producers + 2 consumers, capacity 4, 1000 items each\");\n  bb_init(&Q, 4);\n  pthread_t p[2], c[2]; int base[2] = {0, 1000};\n  for (int i = 0; i < 2; i++) pthread_create(&c[i], NULL, consumer, NULL);\n  for (int i = 0; i < 2; i++) pthread_create(&p[i], NULL, producer, &base[i]);\n  for (int i = 0; i < 2; i++) { pthread_join(p[i], NULL); pthread_join(c[i], NULL); }\n  t_eq(consumed_sum, 1999LL * 2000 / 2, \"every tray taken exactly once (none lost, none duplicated)\");\n  t_eq(bb_count(&Q), 0, \"count == 0 at the end\");\n  bb_destroy(&Q);\n  return t_finish();\n}\n"}, "p1rwstruct": {"file": "src/sync_utils.c", "test": "test_rw_init.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  rwlock_t rw;\n  int v = -1;\n  t_sec(\"rw_init (test accesses fields m wlock readers readers_waiting writers_waiting writer_active ok_to_read)\");\n  t_eq(rw_init(NULL), -1, \"rw == NULL returns -1\");\n  memset(&rw, 0x5a, sizeof rw);\n  t_eq(rw_init(&rw), 0, \"rw_init returns 0\");\n  t_ok(rw.readers == 0 && rw.readers_waiting == 0 && rw.writers_waiting == 0, \"all three counters are 0\");\n  t_ok(rw.writer_active == false, \"writer_active == false\");\n  sem_getvalue(&rw.wlock, &v);\n  t_eq(v, 0, \"wlock starts at 0\");\n  t_eq(pthread_mutex_trylock(&rw.m), 0, \"mutex m lockable\");\n  struct timespec ts; clock_gettime(CLOCK_REALTIME, &ts); ts.tv_nsec += 1000000; if (ts.tv_nsec >= 1000000000) { ts.tv_sec++; ts.tv_nsec -= 1000000000; }\n  t_eq(pthread_cond_timedwait(&rw.ok_to_read, &rw.m, &ts), ETIMEDOUT, \"ok_to_read condition variable can be waited on\");\n  pthread_mutex_unlock(&rw.m);\n  t_ok(sizeof(rw.writer_active) == sizeof(bool), \"writer_active has type bool\");\n  rw_destroy(&rw);\n  t_ok(1, \"rw_destroy does not crash\");\n  rw_destroy(NULL);\n  t_ok(1, \"rw_destroy(NULL) does not crash\");\n  return t_finish();\n}\n"}, "p1rw": {"file": "src/readers_writers.c", "test": "test_rw.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n/*@RWT*/\nint rw_init(rwlock_t *rw) {\n  pthread_mutex_init(&rw->m, NULL);\n  pthread_cond_init(&rw->ok_to_read, NULL);\n  sem_init(&rw->wlock, 0, 0);\n  rw->readers = rw->readers_waiting = rw->writers_waiting = 0;\n  rw->writer_active = false;\n  return 0;\n}\nvoid rw_destroy(rwlock_t *rw) {\n  sem_destroy(&rw->wlock);\n  pthread_cond_destroy(&rw->ok_to_read);\n  pthread_mutex_destroy(&rw->m);\n}\n", "post": "/*@TESTLIB*/\nstatic rwlock_t RW;\nstatic volatile int got;\nstatic void *rd(void *a) { (void)a; rw_rlock(&RW); got++; return NULL; }\nstatic void *rd_unlock(void *a) { (void)a; rw_rlock(&RW); got++; rw_runlock(&RW); return NULL; }\nstatic void *wr(void *a) { (void)a; rw_wlock(&RW); got += 100; return NULL; }\nstatic int in_r, in_w, bad;\nstatic void *s_reader(void *a) {\n  (void)a;\n  for (int i = 0; i < 3000; i++) {\n    rw_rlock(&RW);\n    __atomic_add_fetch(&in_r, 1, __ATOMIC_SEQ_CST);\n    if (__atomic_load_n(&in_w, __ATOMIC_SEQ_CST)) bad = 1;\n    __atomic_sub_fetch(&in_r, 1, __ATOMIC_SEQ_CST);\n    rw_runlock(&RW);\n  }\n  return NULL;\n}\nstatic void *s_writer(void *a) {\n  (void)a;\n  for (int i = 0; i < 1500; i++) {\n    rw_wlock(&RW);\n    if (__atomic_add_fetch(&in_w, 1, __ATOMIC_SEQ_CST) != 1 || __atomic_load_n(&in_r, __ATOMIC_SEQ_CST)) bad = 1;\n    __atomic_sub_fetch(&in_w, 1, __ATOMIC_SEQ_CST);\n    rw_wunlock(&RW);\n  }\n  return NULL;\n}\nint main(void) {\n  t_start();\n  pthread_t a, b, c;\n  rw_init(&RW);\n  t_sec(\"Multiple readers at once\");\n  rw_rlock(&RW);\n  got = 0; pthread_create(&a, NULL, rd, NULL); usleep(100000);\n  t_eq(got, 1, \"second reader enters immediately while a reader holds the lock\");\n  pthread_join(a, NULL);\n  t_eq(RW.readers, 2, \"readers == 2\");\n  t_sec(\"Writer waits for all readers\");\n  got = 0; pthread_create(&b, NULL, wr, NULL); usleep(100000);\n  t_eq(got, 0, \"writer blocks while readers are active\");\n  t_sec(\"Reader preference: new readers enter even with a waiting writer\");\n  pthread_create(&c, NULL, rd_unlock, NULL); usleep(100000);\n  t_eq(got, 1, \"new reader does not wait for the waiting writer\");\n  pthread_join(c, NULL);\n  rw_runlock(&RW); usleep(50000);\n  t_eq(got, 1, \"one reader left, writer keeps waiting\");\n  rw_runlock(&RW);\n  pthread_join(b, NULL);\n  t_eq(got, 101, \"writer enters after the last reader leaves\");\n  t_ok(RW.writer_active == true, \"writer_active == true once the writer is in\");\n  t_sec(\"Readers block while a writer is writing\");\n  got = 0; pthread_create(&a, NULL, rd_unlock, NULL); pthread_create(&b, NULL, rd_unlock, NULL); usleep(100000);\n  t_eq(got, 0, \"both readers block during the write\");\n  rw_wunlock(&RW);\n  pthread_join(a, NULL); pthread_join(b, NULL);\n  t_eq(got, 2, \"all waiting readers enter after the writer leaves (broadcast)\");\n  t_ok(RW.readers == 0 && RW.writer_active == false, \"readers == 0 and writer_active == false at the end\");\n  t_sec(\"Stress test: 4 readers + 2 writers\");\n  pthread_t th[6];\n  for (int i = 0; i < 4; i++) pthread_create(&th[i], NULL, s_reader, NULL);\n  for (int i = 4; i < 6; i++) pthread_create(&th[i], NULL, s_writer, NULL);\n  for (int i = 0; i < 6; i++) pthread_join(th[i], NULL);\n  t_ok(!bad, \"reader/writer and writer/writer exclusion always held\");\n  t_ok(RW.readers == 0 && RW.readers_waiting == 0 && RW.writers_waiting == 0 && !RW.writer_active, \"all counters back to zero at the end\");\n  rw_destroy(&RW);\n  return t_finish();\n}\n"}, "p1rwminit": {"file": "src/rwlock_monitor.c", "test": "test_rwm_init.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  rwlock_monitor_t rw;\n  t_sec(\"rwm_init (test accesses fields m ok_to_read ok_to_write AR WR AW WW writer_batch_count phase)\");\n  t_eq(rwm_init(NULL), -1, \"rw == NULL returns -1\");\n  memset(&rw, 0x5a, sizeof rw);\n  t_eq(rwm_init(&rw), 0, \"rwm_init returns 0\");\n  t_ok(rw.AR == 0 && rw.WR == 0 && rw.AW == 0 && rw.WW == 0, \"AR WR AW WW all 0\");\n  t_eq(rw.writer_batch_count, 0, \"writer_batch_count == 0\");\n  t_eq(rw.phase, RWM_PHASE_WRITER, \"phase starts as RWM_PHASE_WRITER\");\n  t_eq(pthread_mutex_trylock(&rw.m), 0, \"mutex m lockable\");\n  t_eq(pthread_cond_signal(&rw.ok_to_read), 0, \"ok_to_read initialized\");\n  t_eq(pthread_cond_signal(&rw.ok_to_write), 0, \"ok_to_write initialized\");\n  pthread_mutex_unlock(&rw.m);\n  rwm_destroy(&rw);\n  t_ok(1, \"rwm_destroy does not crash\");\n  rwm_destroy(NULL);\n  t_ok(1, \"rwm_destroy(NULL) does not crash\");\n  return t_finish();\n}\n"}, "p1rwm": {"file": "src/rwlock_monitor.c", "test": "test_rwm.c", "flags": "-Wall -Wextra -pthread", "pre": "/*@P1PRE*/\n/*@RWMT*/\nint rwm_init(rwlock_monitor_t *rw) {\n  pthread_mutex_init(&rw->m, NULL);\n  pthread_cond_init(&rw->ok_to_read, NULL);\n  pthread_cond_init(&rw->ok_to_write, NULL);\n  rw->AR = rw->WR = rw->AW = rw->WW = 0;\n  rw->writer_batch_count = 0;\n  rw->phase = RWM_PHASE_WRITER;\n  return 0;\n}\nvoid rwm_destroy(rwlock_monitor_t *rw) {\n  pthread_cond_destroy(&rw->ok_to_write);\n  pthread_cond_destroy(&rw->ok_to_read);\n  pthread_mutex_destroy(&rw->m);\n}\n", "post": "/*@TESTLIB*/\nstatic rwlock_monitor_t RW;\nstatic volatile int got;\nstatic void *rd(void *a) { (void)a; rwm_rlock(&RW); got++; return NULL; }\nstatic void *rd_unlock(void *a) { (void)a; rwm_rlock(&RW); got++; rwm_runlock(&RW); return NULL; }\nstatic void *wr(void *a) { (void)a; rwm_wlock(&RW); got += 100; return NULL; }\nstatic int in_r, in_w, bad, rdone;\nstatic void *s_reader(void *a) {\n  (void)a;\n  for (int i = 0; i < 2000; i++) {\n    rwm_rlock(&RW);\n    __atomic_add_fetch(&in_r, 1, __ATOMIC_SEQ_CST);\n    if (__atomic_load_n(&in_w, __ATOMIC_SEQ_CST)) bad = 1;\n    __atomic_sub_fetch(&in_r, 1, __ATOMIC_SEQ_CST);\n    rwm_runlock(&RW);\n  }\n  __atomic_add_fetch(&rdone, 1, __ATOMIC_SEQ_CST);\n  return NULL;\n}\nstatic void *s_writer(void *a) {\n  (void)a;\n  for (int i = 0; i < 2000; i++) {\n    rwm_wlock(&RW);\n    if (__atomic_add_fetch(&in_w, 1, __ATOMIC_SEQ_CST) != 1 || __atomic_load_n(&in_r, __ATOMIC_SEQ_CST)) bad = 1;\n    __atomic_sub_fetch(&in_w, 1, __ATOMIC_SEQ_CST);\n    rwm_wunlock(&RW);\n  }\n  return NULL;\n}\nint main(void) {\n  t_start();\n  pthread_t a, b, c;\n  rwm_init(&RW);\n  t_sec(\"Multiple readers at once\");\n  rwm_rlock(&RW);\n  got = 0; pthread_create(&a, NULL, rd, NULL); usleep(100000);\n  t_eq(got, 1, \"second reader enters immediately while a reader holds the lock\");\n  pthread_join(a, NULL);\n  t_eq(RW.AR, 2, \"AR == 2\");\n  t_sec(\"Writer preference\");\n  got = 0; pthread_create(&b, NULL, wr, NULL); usleep(100000);\n  t_eq(got, 0, \"writer blocks while readers are active\");\n  t_eq(RW.WW, 1, \"waiting writer is counted in WW\");\n  pthread_create(&c, NULL, rd_unlock, NULL); usleep(100000);\n  t_eq(got, 0, \"with a waiting writer (writer phase) new readers also wait\");\n  t_eq(RW.WR, 1, \"waiting reader is counted in WR\");\n  rwm_runlock(&RW); rwm_runlock(&RW);\n  usleep(100000);\n  t_eq(got, 100, \"after the readers leave, the writer goes first\");\n  pthread_join(b, NULL);\n  t_eq(RW.AW, 1, \"AW == 1 while writing\");\n  rwm_wunlock(&RW);\n  pthread_join(c, NULL);\n  t_eq(got, 101, \"waiting reader enters after the writer leaves\");\n  t_ok(RW.AR == 0 && RW.WR == 0 && RW.AW == 0 && RW.WW == 0, \"AR WR AW WW all 0 at the end\");\n  t_sec(\"Stress test: 3 readers + 3 writers\");\n  pthread_t th[6];\n  for (int i = 0; i < 3; i++) pthread_create(&th[i], NULL, s_reader, NULL);\n  for (int i = 3; i < 6; i++) pthread_create(&th[i], NULL, s_writer, NULL);\n  for (int i = 0; i < 6; i++) pthread_join(th[i], NULL);\n  t_ok(!bad, \"reader/writer and writer/writer exclusion always held\");\n  t_eq(rdone, 3, \"readers not starved, all finished\");\n  t_ok(RW.AR == 0 && RW.WR == 0 && RW.AW == 0 && RW.WW == 0, \"all counters back to zero at the end\");\n  rwm_destroy(&RW);\n  return t_finish();\n}\n"}, "a4layout": {"file": "kernel/fs.h", "test": "test_layout.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n", "post": "/*@TESTLIB*/\nint main(void) {\n  t_start();\n  t_sec(\"Macro values\");\n  t_eq(NDIRECT, 10, \"NDIRECT == 10\");\n  t_eq(NINDIRECT, 256, \"NINDIRECT == 256\");\n  t_eq(DNINDIRECT, 65536, \"DNINDIRECT == 65536\");\n  t_eq(MAXFILE, 131338, \"MAXFILE == 10 + 256 + 2*65536 = 131338\");\n  t_sec(\"Macros need parentheses (macros are text substitution)\");\n  t_eq(1000000 / DNINDIRECT, 15, \"1000000 / DNINDIRECT == 15 (wrong without outer parentheses on DNINDIRECT)\");\n  t_eq(MAXFILE * 2, 262676, \"MAXFILE * 2 == 262676 (wrong without outer parentheses on MAXFILE)\");\n  t_sec(\"addrs arrays\");\n  struct dinode d; struct inode ip;\n  t_eq(sizeof(d.addrs) / sizeof(uint), 13, \"dinode.addrs has 13 entries (NDIRECT+3)\");\n  t_eq(sizeof(ip.addrs) / sizeof(uint), 13, \"inode.addrs also has 13 entries, same as dinode\");\n  t_eq(sizeof(struct dinode), 64, \"sizeof(struct dinode) is still 64 bytes\");\n  t_eq(BSIZE % sizeof(struct dinode), 0, \"BSIZE is a multiple of sizeof(struct dinode) (mkfs asserts this)\");\n  return t_finish();\n}\n"}, "a4bmap": {"file": "kernel/fs.c", "test": "test_bmap.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@FSPRE*/\n", "post": "/*@TESTLIB*/\n/*@DISKMOCK*/\nint main(void) {\n  t_start();\n  struct inode ip;\n  memset(&ip, 0, sizeof ip);\n  ip.dev = 1;\n  t_sec(\"Direct and singly-indirect blocks (given code)\");\n  uint b0 = bmap(&ip, 0);\n  t_ok(b0 != 0 && ip.addrs[0] == b0, \"bn 0 uses addrs[0]\");\n  uint b10 = bmap(&ip, 10);\n  t_ok(b10 != 0 && ip.addrs[10] != 0, \"bn 10 uses the singly-indirect block addrs[10]\");\n  t_sec(\"Doubly-indirect blocks\");\n  uint x = bmap(&ip, 266);\n  t_ok(x != 0, \"bn 266 is allocated\");\n  t_ok(ip.addrs[11] != 0, \"bn 266 uses addrs[11] (NDIRECT+1)\");\n  t_ok(ip.addrs[12] == 0, \"bn 266 must not touch addrs[12]\");\n  uint *l1 = ip.addrs[11] ? d_data(ip.addrs[11]) : 0;\n  uint *l2 = (l1 && l1[0]) ? d_data(l1[0]) : 0;\n  t_ok(l2 && l2[0] == x, \"path of 266 is addrs[11] -> level1[0] -> level2[0]\");\n  t_eq(bmap(&ip, 266), x, \"looking up 266 again returns the same block (no re-allocation)\");\n  uint y = bmap(&ip, 267);\n  t_ok(y != 0 && y != x && l2 && l2[1] == y, \"bn 267 is index 1 of the same level-2 block\");\n  uint z = bmap(&ip, 266 + 256);\n  t_ok(z != 0 && l1 && l1[1] != 0 && l1[1] != l1[0], \"bn 522 uses index 1 of the level-1 block (a new level-2 block)\");\n  uint w = bmap(&ip, 65801);\n  l2 = (l1 && l1[255]) ? d_data(l1[255]) : 0;\n  t_ok(w != 0 && l2 && l2[255] == w, \"bn 65801 is [255][255] under addrs[11]\");\n  uint v = bmap(&ip, 65802);\n  t_ok(v != 0 && ip.addrs[12] != 0, \"bn 65802 moves on to addrs[12] (NDIRECT+2)\");\n  l1 = ip.addrs[12] ? d_data(ip.addrs[12]) : 0;\n  l2 = (l1 && l1[0]) ? d_data(l1[0]) : 0;\n  t_ok(l2 && l2[0] == v, \"path of 65802 is addrs[12] -> [0] -> [0]\");\n  uint last = bmap(&ip, MAXFILE - 1);\n  l2 = (l1 && l1[255]) ? d_data(l1[255]) : 0;\n  t_ok(last != 0 && l2 && l2[255] == last, \"last block MAXFILE-1 is [255][255] under addrs[12]\");\n  t_sec(\"Buffers and logging\");\n  t_eq(d_outstanding, 0, \"every bread has a matching brelse\");\n  t_eq(d_unlogged, 0, \"every modified indirect block was passed to log_write\");\n  t_sec(\"balloc failure\");\n  struct inode ip2; memset(&ip2, 0, sizeof ip2); ip2.dev = 1;\n  d_balloc_fail = 1;\n  t_eq(bmap(&ip2, 300), 0, \"returns 0 when allocating the level-1 block fails\");\n  d_balloc_fail = 0;\n  bmap(&ip2, 300);\n  d_balloc_fail = 1;\n  t_eq(bmap(&ip2, 300 + 256), 0, \"returns 0 when allocating the level-2 block fails\");\n  t_eq(d_outstanding, 0, \"failure paths also brelse\");\n  d_balloc_fail = 0;\n  t_sec(\"Out of range\");\n  d_panic_armed = 1;\n  int panicked = 0;\n  if (setjmp(d_panic_jb) == 0) bmap(&ip, MAXFILE); else panicked = 1;\n  d_panic_armed = 0;\n  t_ok(panicked, \"bn == MAXFILE panics (must not write past addrs[12])\");\n  return t_finish();\n}\n"}, "a4itrunc": {"file": "kernel/fs.c", "test": "test_itrunc.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@FSPRE*/\n", "post": "/*@TESTLIB*/\n/*@DISKMOCK*/\n/* 测试用的 bmap（参考实现），用来先把文件建起来 */\nstatic uint t_ind(struct inode *ip, uint *slot, uint idx) {\n  if (*slot == 0) *slot = balloc(ip->dev);\n  uint *a = d_data(*slot);\n  if (a[idx] == 0) a[idx] = balloc(ip->dev);\n  return a[idx];\n}\nstatic uint t_bmap(struct inode *ip, uint bn) {\n  if (bn < NDIRECT) { if (!ip->addrs[bn]) ip->addrs[bn] = balloc(ip->dev); return ip->addrs[bn]; }\n  bn -= NDIRECT;\n  if (bn < NINDIRECT) return t_ind(ip, &ip->addrs[NDIRECT], bn);\n  bn -= NINDIRECT;\n  uint slot = NDIRECT + 1 + bn / DNINDIRECT; bn %= DNINDIRECT;\n  if (ip->addrs[slot] == 0) ip->addrs[slot] = balloc(ip->dev);\n  uint *a = d_data(ip->addrs[slot]);\n  uint l1 = bn / NINDIRECT;\n  if (a[l1] == 0) a[l1] = balloc(ip->dev);\n  uint *b = d_data(a[l1]);\n  if (b[bn % NINDIRECT] == 0) b[bn % NINDIRECT] = balloc(ip->dev);\n  return b[bn % NINDIRECT];\n}\nint main(void) {\n  t_start();\n  struct inode ip;\n  memset(&ip, 0, sizeof ip);\n  ip.dev = 1; ip.size = 12345;\n  uint bns[] = {0, 3, 9, 10, 100, 265, 266, 267, 300, 266 + 256 * 7 + 3, 65801, 65802, 65802 + 256 * 200 + 17, MAXFILE - 1};\n  for (unsigned i = 0; i < sizeof bns / sizeof bns[0]; i++) t_bmap(&ip, bns[i]);\n  int allocated = d_balloc_n;\n  printf(\"test file uses %d blocks in total (data + index blocks)\\n\", allocated);\n  itrunc(&ip);\n  t_sec(\"Freeing\");\n  t_eq(d_bfree_n, allocated, \"every block was bfree'd (data, level-2 and level-1 blocks)\");\n  t_eq(d_double_free, 0, \"no block freed twice\");\n  t_eq(d_bad_free, 0, \"no non-existent block number freed\");\n  int zero = 1; for (int i = 0; i < NDIRECT + 3; i++) if (ip.addrs[i]) zero = 0;\n  t_ok(zero, \"addrs[0..12] all zero (including addrs[11] and addrs[12])\");\n  t_eq(ip.size, 0, \"size == 0\");\n  t_eq(d_iupdate_n, 1, \"iupdate was called\");\n  t_eq(d_outstanding, 0, \"every bread has a matching brelse\");\n  t_sec(\"File that only uses addrs[12]\");\n  struct inode ip2; memset(&ip2, 0, sizeof ip2); ip2.dev = 1;\n  int before_a = d_balloc_n, before_f = d_bfree_n;\n  t_bmap(&ip2, 70000);\n  itrunc(&ip2);\n  t_eq(d_bfree_n - before_f, d_balloc_n - before_a, \"frees the addrs[12] tree even when addrs[11] is empty\");\n  t_eq(d_outstanding, 0, \"every bread has a matching brelse\");\n  return t_finish();\n}\n"}, "a4symlink": {"file": "kernel/sysfile.c", "test": "test_symlink.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@FSPRE*/\n", "post": "/*@TESTLIB*/\n/*@FSMOCK*/\nstatic long call_symlink(const char *target, const char *path) {\n  f_args[0] = target; f_args[1] = path;\n  if (setjmp(f_jb)) { printf(\"  [FAIL] runtime error: %s\\n\", f_err); t_fail++; return -999; }\n  return (long)sys_symlink();\n}\nint main(void) {\n  t_start();\n  f_reset();\n  f_new(\"/\", T_DIR, 0);\n  f_new(\"/exist\", T_FILE, \"x\");\n  t_sec(\"Normal creation\");\n  long r = call_symlink(\"/data/original\", \"/link1\");\n  t_eq(r, 0, \"symlink(\\\"/data/original\\\", \\\"/link1\\\") returns 0\");\n  int i = f_n - 1;\n  t_ok(f_n == 3 && strcmp(f_name[i], \"/link1\") == 0, \"an inode was created at /link1\");\n  t_eq(f_ino[i].type, T_SYMLINK, \"its type is T_SYMLINK\");\n  t_ok(f_len[i] == 15 && memcmp(f_data[i], \"/data/original\", 15) == 0, \"target path written including the trailing '\\\\0' (n+1 = 15 bytes)\");\n  t_ok(!f_locked[i], \"inode unlocked at the end (iunlockput)\");\n  t_eq(f_ino[i].ref, 0, \"inode reference released (iunlockput)\");\n  t_eq(f_op_depth, 0, \"begin_op / end_op balanced\");\n  t_eq(f_op_bad, 0, \"create called after begin_op, no extra end_op\");\n  t_sec(\"Error paths\");\n  t_eq(call_symlink(\"/anything\", \"/exist\"), -1, \"existing path returns -1\");\n  t_eq(f_op_depth, 0, \"end_op also called when path exists\");\n  int c0 = f_create_n;\n  t_eq(call_symlink(\"\", \"/link2\"), -1, \"empty target string returns -1\");\n  t_eq(f_create_n, c0, \"nothing created for an empty target\");\n  t_eq(f_op_depth, 0, \"op count still 0 for an empty target\");\n  f_argfail = 1;\n  t_eq(call_symlink(\"/a\", \"/link3\"), -1, \"argstr failure returns -1\");\n  f_argfail = 0;\n  t_eq(f_op_depth, 0, \"no unfinished op left after argstr failure\");\n  f_writei_short = 1;\n  t_eq(call_symlink(\"/abcdef\", \"/link4\"), -1, \"short writei returns -1\");\n  f_writei_short = 0;\n  t_eq(f_op_depth, 0, \"end_op also called when writei fails\");\n  t_ok(!f_any_locked(), \"inode also unlocked when writei fails\");\n  t_eq(f_op_bad, 0, \"no extra end_op anywhere\");\n  return t_finish();\n}\n"}, "a4open": {"file": "kernel/sysfile.c", "test": "test_open.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@FSPRE*/\n", "post": "/*@TESTLIB*/\n/*@FSMOCK*/\nstatic struct inode *A, *D, *L1, *LOOP;\nstatic long do_open(const char *path, int omode) {\n  f_args[0] = path; f_argint[1] = omode;\n  if (setjmp(f_jb)) { printf(\"  [FAIL] runtime error: %s\\n\", f_err); t_fail++; f_op_depth = 0; for (int i = 0; i < f_n; i++) { f_locked[i] = 0; f_ino[i].ref = 0; } return -999; }\n  long fd = (long)sys_open();\n  return fd;\n}\nstatic struct inode *fd_ip(long fd) { return (fd >= 3 && fd < 16 && f_ofile[fd]) ? f_ofile[fd]->ip : 0; }\nstatic void clean(void) { for (int i = 0; i < f_n; i++) f_ino[i].ref = 0; }\nstatic void after(const char *what) {\n  char m[160];\n  snprintf(m, sizeof m, \"%s: no inode left locked afterwards, op count is 0\", what);\n  t_ok(!f_any_locked() && f_op_depth == 0 && f_op_bad == 0, m);\n}\nint main(void) {\n  t_start();\n  f_reset();\n  f_new(\"/\", T_DIR, 0);\n  A = f_new(\"/a\", T_FILE, 0);\n  D = f_new(\"/d\", T_DIR, 0);\n  L1 = f_new(\"/link1\", T_SYMLINK, \"/a\");\n  LOOP = f_new(\"/loop\", T_SYMLINK, \"/loop\");\n  f_new(\"/dlink\", T_SYMLINK, \"/d\");\n  f_new(\"/dangling\", T_SYMLINK, \"/nope\");\n  char nm[32], tg[32];\n  for (int i = 0; i < 4; i++) { snprintf(nm, 32, \"/s%d\", i); snprintf(tg, 32, i == 3 ? \"/a\" : \"/s%d\", i + 1); f_new(nm, T_SYMLINK, tg); }\n  for (int i = 0; i < 15; i++) { snprintf(nm, 32, \"/c%d\", i); snprintf(tg, 32, i == 14 ? \"/a\" : \"/c%d\", i + 1); f_new(nm, T_SYMLINK, tg); }\n  t_sec(\"Regular file (unchanged behaviour)\");\n  long fd = do_open(\"/a\", O_RDONLY);\n  t_ok(fd >= 3 && fd_ip(fd) == A, \"open(\\\"/a\\\") opens /a\");\n  after(\"open /a\"); clean();\n  t_sec(\"Following symbolic links\");\n  fd = do_open(\"/link1\", O_RDWR);\n  t_ok(fd >= 3 && fd_ip(fd) == A, \"open(\\\"/link1\\\") ends up at /a\");\n  t_eq(A->ref, 1, \"final inode keeps one reference for the file\");\n  t_eq(f_refs_except(A), 0, \"references to the link inodes were released\");\n  after(\"open /link1\"); clean();\n  fd = do_open(\"/s0\", O_RDONLY);\n  t_ok(fd >= 3 && fd_ip(fd) == A, \"/s0 -> /s1 -> /s2 -> /s3 -> /a multi-level follow\");\n  after(\"multi-level link\"); clean();\n  t_sec(\"O_NOFOLLOW\");\n  fd = do_open(\"/link1\", O_RDONLY | O_NOFOLLOW);\n  t_ok(fd >= 3 && fd_ip(fd) == L1, \"O_NOFOLLOW opens the link itself\");\n  after(\"O_NOFOLLOW\"); clean();\n  t_sec(\"Error cases\");\n  t_eq(do_open(\"/loop\", O_RDONLY), -1, \"link pointing to itself returns -1 (no deadlock)\");\n  after(\"/loop\"); clean();\n  t_eq(do_open(\"/c0\", O_RDONLY), -1, \"15-level chain exceeds the limit, returns -1\");\n  after(\"chain too deep\"); clean();\n  t_eq(do_open(\"/dangling\", O_RDONLY), -1, \"missing target returns -1\");\n  after(\"/dangling\"); clean();\n  t_eq(do_open(\"/dlink\", O_RDWR), -1, \"link to a directory opened writable returns -1\");\n  after(\"directory writable\"); clean();\n  fd = do_open(\"/dlink\", O_RDONLY);\n  t_ok(fd >= 3 && fd_ip(fd) == D, \"link to a directory opened read-only succeeds\");\n  after(\"directory read-only\"); clean();\n  return t_finish();\n}\n"}, "lpipe": {"file": "pipe.c", "test": null, "flags": "-Wall", "expect": ["child got: hello from parent", "子进程打印出 child got: hello from parent"], "pre": "", "post": ""}, "lpthread": {"file": "sum.c", "test": null, "flags": "-Wall -pthread", "expect": ["sum = 500500", "打印 sum = 500500"], "pre": "", "post": ""}, "p3stackguard": {"file": "user/stackguard.c", "test": null, "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -gdwarf-2 -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-builtin -fno-stack-protector", "cc": "rv64-cgcc1320", "mode": "compile", "pre": "#line 1 \"kernel/types.h\"\ntypedef unsigned int   uint;\ntypedef unsigned short ushort;\ntypedef unsigned char  uchar;\ntypedef unsigned char uint8;\ntypedef unsigned short uint16;\ntypedef unsigned int  uint32;\ntypedef unsigned long uint64;\ntypedef uint64 pde_t;\n#line 1 \"kernel/riscv.h\"\n#define PGSIZE 4096\n#define PGSHIFT 12\n#define PGROUNDUP(sz)  (((sz)+PGSIZE-1) & ~(PGSIZE-1))\n#define PGROUNDDOWN(a) (((a)) & ~(PGSIZE-1))\nstatic inline uint64\nr_sp()\n{\n  uint64 x;\n  asm volatile(\"mv %0, sp\" : \"=r\" (x) );\n  return x;\n}\n#line 1 \"user/user.h\"\nstruct stat;\nint fork(void);\nint exit(int) __attribute__((noreturn));\nint wait(int*);\nint pipe(int*);\nint write(int, const void*, int);\nint read(int, void*, int);\nint close(int);\nint kill(int);\nint exec(const char*, char**);\nint open(const char*, int);\nint getpid(void);\nchar* sbrk(int);\nint sleep(int);\nint uptime(void);\nchar* strcpy(char*, const char*);\nvoid *memmove(void*, const void*, int);\nint strcmp(const char*, const char*);\nvoid fprintf(int, const char*, ...) __attribute__ ((format (printf, 2, 3)));\nvoid printf(const char*, ...) __attribute__ ((format (printf, 1, 2)));\nuint strlen(const char*);\nvoid* memset(void*, int, uint);\nint atoi(const char*);\nvoid free(void*);\nvoid* malloc(uint);\n", "post": ""}, "p3mprotect": {"file": "kernel/sysproc.c", "test": "test_mprotect.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n/*@KVM*/\n#line 1 \"kernel/mman.h\"\n#define PROT_NONE  0\n#define PROT_READ  1\n#define PROT_WRITE 2\n#define PROT_EXEC  4\n", "post": "/*@TESTLIB*/\n/*@VMMOCK*/\nstatic uint64 a_addr, a_len; static int a_prot;\nvoid argaddr(int n, uint64 *ip) { *ip = n == 0 ? a_addr : a_len; }\nvoid argint(int n, int *ip) { (void)n; *ip = a_prot; }\nstatic uint64 PT_DUMMY;\nstatic pte_t saved[20];\nstatic void setup(void) {\n  m_reset();\n  m_proc.pagetable = &PT_DUMMY; m_proc.sz = 12 * PGSIZE;\n  for (int i = 0; i < 10; i++) m_mapnew(m_proc.pagetable, i * PGSIZE, PTE_R | PTE_W | PTE_U, 0);\n  *walk(m_proc.pagetable, 0, 0) |= PTE_A | PTE_D;\n  m_mapnew(m_proc.pagetable, 10 * PGSIZE, PTE_R | PTE_W, 0);   /* 第 10 页：没有 PTE_U */\n  /* 第 11 页没有映射 */\n  for (int i = 0; i < 12; i++) { pte_t *p = walk(m_proc.pagetable, i * PGSIZE, 0); saved[i] = p ? *p : 0; }\n}\nstatic pte_t P(int i) { pte_t *p = walk(m_proc.pagetable, (uint64)i * PGSIZE, 0); return p ? *p : 0; }\nstatic long mp(uint64 addr, uint64 len, int prot) { a_addr = addr; a_len = len; a_prot = prot; return (long)sys_mprotect(); }\nstatic int unchanged(void) { for (int i = 0; i < 12; i++) if (P(i) != saved[i]) return 0; return 1; }\nint main(void) {\n  t_start();\n  t_sec(\"Normal changes\");\n  setup();\n  t_eq(mp(0, 2 * PGSIZE, PROT_READ), 0, \"mprotect(0, 2 pages, PROT_READ) returns 0\");\n  t_ok((P(0) & (PTE_R | PTE_W | PTE_X)) == PTE_R && (P(1) & (PTE_R | PTE_W | PTE_X)) == PTE_R, \"pages 0 and 1 become read-only\");\n  t_ok(P(2) == saved[2], \"page 2 untouched\");\n  t_ok(PTE2PA(P(0)) == PTE2PA(saved[0]), \"physical page number preserved\");\n  t_ok((P(0) & (PTE_V | PTE_U | PTE_A | PTE_D)) == (PTE_V | PTE_U | PTE_A | PTE_D), \"V, U, A, D bits preserved\");\n  t_ok(m_sfence_n >= 1, \"sfence_vma() called after the change\");\n  setup();\n  t_eq(mp(PGSIZE, 1, PROT_WRITE), 0, \"len = 1 is valid; the range is one whole page after PGROUNDUP\");\n  t_ok((P(1) & (PTE_R | PTE_W | PTE_X)) == (PTE_R | PTE_W), \"PROT_WRITE implies PROT_READ (R|W)\");\n  t_ok(P(2) == saved[2], \"only one page changed\");\n  setup();\n  t_eq(mp(3 * PGSIZE, PGSIZE, PROT_READ | PROT_EXEC), 0, \"PROT_READ|PROT_EXEC returns 0\");\n  t_ok((P(3) & (PTE_R | PTE_W | PTE_X)) == (PTE_R | PTE_X), \"becomes R|X, W cleared\");\n  setup();\n  t_eq(mp(4 * PGSIZE, PGSIZE, PROT_NONE), 0, \"PROT_NONE returns 0\");\n  t_ok((P(4) & (PTE_R | PTE_W | PTE_X)) == 0 && (P(4) & PTE_V), \"R/W/X all cleared, V still set\");\n  t_sec(\"Argument checks (nothing changes on failure)\");\n  setup();\n  t_eq(mp(100, PGSIZE, PROT_READ), -1, \"unaligned addr returns -1\");\n  t_eq(mp(0, 0, PROT_READ), -1, \"len == 0 returns -1\");\n  t_eq(mp(0, PGSIZE, PROT_WRITE | PROT_EXEC), -1, \"asking for both W and X returns -1 (W^X)\");\n  t_eq(mp(0, 13 * PGSIZE, PROT_READ), -1, \"beyond p->sz returns -1\");\n  t_ok(unchanged(), \"none of the failed calls changed any PTE\");\n  setup();\n  t_eq(mp(8 * PGSIZE, 3 * PGSIZE, PROT_READ), -1, \"range containing a non-user page (no PTE_U) returns -1\");\n  t_ok(unchanged(), \"pages 8 and 9 unchanged too (check everything first, then modify)\");\n  setup();\n  m_proc.sz = 12 * PGSIZE;\n  t_eq(mp(9 * PGSIZE, 3 * PGSIZE, PROT_READ), -1, \"range containing an unmapped page returns -1\");\n  t_ok(unchanged(), \"page 9 unchanged\");\n  return t_finish();\n}\n"}, "p3vmfault": {"file": "kernel/vm.c", "test": "test_vmfault.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n/*@KVM*/\n", "post": "/*@TESTLIB*/\n/*@VMMOCK*/\nstatic uint64 PT;\nstatic int zeroed(uint64 pa) { for (int i = 0; i < PGSIZE; i++) if (((char *)pa)[i]) return 0; return 1; }\nint main(void) {\n  t_start();\n  pagetable_t pt = &PT;\n  uint64 psz = 4 * PGSIZE, r;\n  t_sec(\"Lazy heap allocation\");\n  m_reset();\n  r = vmfault(pt, psz, 2 * PGSIZE + 123, 1);\n  t_ok(r != 0, \"unmapped address below psz: allocated, returns non-zero\");\n  pte_t *pte = walk(pt, 2 * PGSIZE, 0);\n  t_ok(pte && (*pte & PTE_V), \"the page containing va (PGROUNDDOWN) is now mapped\");\n  t_ok(pte && PTE2PA(*pte) == r, \"return value is the mapped physical address\");\n  t_ok(pte && (*pte & (PTE_R | PTE_W | PTE_U)) == (PTE_R | PTE_W | PTE_U), \"permissions are R|W|U\");\n  t_ok(pte && (*pte & PTE_X) == 0, \"no X permission\");\n  t_ok(r && zeroed(r), \"new page is zeroed (kalloc returns garbage)\");\n  t_eq(vmfault(pt, psz, 2 * PGSIZE, 1), 0, \"already-mapped page returns 0\");\n  t_eq(vmfault(pt, psz, psz, 1), 0, \"va == psz returns 0\");\n  t_eq(vmfault(pt, psz, 100 * PGSIZE, 1), 0, \"above psz (not in the stack window) returns 0\");\n  t_eq(m_kalloc_n - m_kfree_n, 1, \"only 1 page allocated, no leak in the failing cases\");\n  t_sec(\"Stack window [STACK_LIMIT, STACK_TOP)\");\n  m_reset();\n  m_mapnew(pt, STACK_TOP - PGSIZE, PTE_R | PTE_W | PTE_U, 0);\n  t_eq(vmfault(pt, psz, STACK_TOP - 3 * PGSIZE, 0), 0, \"skipping a page (page above not mapped) returns 0\");\n  r = vmfault(pt, psz, STACK_TOP - 2 * PGSIZE + 8, 0);\n  t_ok(r != 0 && ismapped(pt, STACK_TOP - 2 * PGSIZE), \"page right below the stack bottom (page above mapped) is allocated\");\n  r = vmfault(pt, psz, STACK_TOP - 3 * PGSIZE, 1);\n  t_ok(r != 0, \"growing one more page down also works\");\n  m_reset();\n  t_eq(vmfault(pt, psz, STACK_TOP - PGSIZE, 0), 0, \"top page of the window: nothing mapped above, returns 0\");\n  t_eq(vmfault(pt, psz, STACK_LIMIT - PGSIZE, 0), 0, \"below STACK_LIMIT and above psz returns 0\");\n  t_eq(m_kalloc_n, 0, \"no memory allocated in any of the above\");\n  t_sec(\"Failure handling\");\n  m_reset();\n  m_kalloc_fail_after = 0;\n  t_eq(vmfault(pt, psz, 0, 1), 0, \"kalloc failure returns 0\");\n  m_reset();\n  m_mappages_fail = 1;\n  t_eq(vmfault(pt, psz, PGSIZE, 1), 0, \"mappages failure returns 0\");\n  t_eq(m_kfree_n, m_kalloc_n, \"page kfree'd when mappages fails (no leak)\");\n  return t_finish();\n}\n"}, "p3uvmcopy": {"file": "kernel/vm.c", "test": "test_uvmcopy.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n/*@KVM*/\n", "post": "/*@TESTLIB*/\n/*@VMMOCK*/\nstatic uint64 OLD, NEW;\nint main(void) {\n  t_start();\n  pagetable_t old = &OLD, new = &NEW;\n  uint64 sz = 4 * PGSIZE;\n  t_sec(\"Normal copy\");\n  m_reset();\n  m_mapnew(old, 0, PTE_R | PTE_X | PTE_U, 'a');\n  m_mapnew(old, PGSIZE, PTE_R | PTE_W | PTE_U, 'b');\n  /* 第 2 页没映射（懒分配） */\n  m_mapnew(old, 3 * PGSIZE, PTE_R | PTE_W | PTE_U, 'd');\n  m_mapnew(old, STACK_TOP - PGSIZE, PTE_R | PTE_W | PTE_U, 's');\n  m_mapnew(old, STACK_TOP - 2 * PGSIZE, PTE_R | PTE_W | PTE_U, 't');\n  t_eq(uvmcopy(old, new, sz), 0, \"uvmcopy returns 0\");\n  t_eq(m_count_mapped(new), 5, \"5 pages mapped in new (3 heap + 2 stack)\");\n  t_ok(!ismapped(new, 2 * PGSIZE), \"unmapped page 2 skipped\");\n  t_ok(ismapped(new, STACK_TOP - PGSIZE) && ismapped(new, STACK_TOP - 2 * PGSIZE), \"stack window pages copied too\");\n  int ok = 1, diff = 1, flags = 1;\n  uint64 vas[] = {0, PGSIZE, 3 * PGSIZE, STACK_TOP - PGSIZE, STACK_TOP - 2 * PGSIZE};\n  for (int i = 0; i < 5; i++) {\n    pte_t *po = walk(old, vas[i], 0), *pn = walk(new, vas[i], 0);\n    if (!pn || !(*pn & PTE_V)) { ok = 0; continue; }\n    if (memcmp((char *)PTE2PA(*po), (char *)PTE2PA(*pn), PGSIZE) != 0) ok = 0;\n    if (PTE2PA(*po) == PTE2PA(*pn)) diff = 0;\n    if (PTE_FLAGS(*po) != PTE_FLAGS(*pn)) flags = 0;\n  }\n  t_ok(ok, \"every page has the same contents\");\n  t_ok(diff, \"child uses newly allocated physical pages (not shared with the parent)\");\n  t_ok(flags, \"same permissions as the parent (PTE_FLAGS)\");\n  t_eq(m_count_mapped(old), 5, \"parent page table unchanged\");\n  t_sec(\"Rollback when out of memory\");\n  m_reset();\n  for (int i = 0; i < 4; i++) m_mapnew(old, (uint64)i * PGSIZE, PTE_R | PTE_W | PTE_U, i);\n  m_mapnew(old, STACK_TOP - PGSIZE, PTE_R | PTE_W | PTE_U, 9);\n  m_kalloc_fail_after = 4;\n  t_eq(uvmcopy(old, new, sz), -1, \"5th kalloc fails (while copying the stack), returns -1\");\n  t_eq(m_count_mapped(new), 0, \"all pages already mapped in new were removed\");\n  t_eq(m_kalloc_n - m_kfree_n, 0, \"the 4 pages already allocated were freed (uvmunmap do_free = 1)\");\n  m_reset();\n  m_mapnew(old, 0, PTE_R | PTE_U, 1);\n  m_mappages_fail = 1;\n  t_eq(uvmcopy(old, new, PGSIZE), -1, \"mappages failure returns -1\");\n  t_eq(m_kalloc_n - m_kfree_n, 0, \"new page kfree'd when mappages fails\");\n  return t_finish();\n}\n"}, "p3exec": {"file": "kernel/exec.c", "test": "test_exec.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n/*@KVM*/\n#line 1 \"kernel/param.h\"\n#define MAXARG 32\n", "post": "/*@TESTLIB*/\n/*@VMMOCK*/\n/* 测试用的 vmfault（参考实现，按 guard page 规则一页一页往下长） */\nuint64 vmfault(pagetable_t pagetable, uint64 psz, uint64 va, int read) {\n  (void)read;\n  va = PGROUNDDOWN(va);\n  if (va >= STACK_LIMIT && va < STACK_TOP) {\n    if (va + PGSIZE >= STACK_TOP || !ismapped(pagetable, va + PGSIZE)) return 0;\n  } else if (va >= psz) return 0;\n  if (ismapped(pagetable, va)) return 0;\n  char *mem = kalloc();\n  if (!mem) return 0;\n  memset(mem, 0, PGSIZE);\n  if (mappages(pagetable, va, PGSIZE, (uint64)mem, PTE_W | PTE_U | PTE_R) != 0) { kfree(mem); return 0; }\n  return (uint64)mem;\n}\nstatic uint64 PT;\nstatic char big[4][3001];\nint main(void) {\n  t_start();\n  pagetable_t pt = &PT;\n  uint64 sp = 0; long argc;\n  t_sec(\"Short arguments\");\n  m_reset();\n  char *av1[] = {\"echo\", \"hi\", 0};\n  argc = exec_stack(pt, 3 * PGSIZE + 5, av1, &sp);\n  t_eq(argc, 2, \"returns argc == 2\");\n  t_ok(ismapped(pt, STACK_TOP - PGSIZE), \"top page of the stack window is mapped\");\n  t_ok(!ismapped(pt, 3 * PGSIZE) && !ismapped(pt, 4 * PGSIZE), \"stack no longer placed right after the program image\");\n  t_ok(sp < STACK_TOP && sp >= STACK_TOP - PGSIZE, \"sp is inside the top stack page\");\n  t_eq(sp % 16, 0, \"sp is 16-byte aligned\");\n  uint64 u[3] = {1, 1, 1};\n  t_ok(copyin(pt, 0, (char *)u, sp, sizeof u) == 0, \"ustack array can be read back\");\n  char s[8] = {0};\n  copyin(pt, 0, s, u[0], 5);\n  t_ok(strcmp(s, \"echo\") == 0, \"argv[0] copied onto the stack\");\n  copyin(pt, 0, s, u[1], 3);\n  t_ok(strcmp(s, \"hi\") == 0 && u[2] == 0, \"argv[1] copied onto the stack, ustack ends with 0\");\n  t_eq(m_count_mapped(pt), 1, \"short arguments use only 1 page\");\n  t_sec(\"Long arguments (stack must grow down)\");\n  m_reset();\n  for (int i = 0; i < 4; i++) { memset(big[i], 'A' + i, 3000); big[i][3000] = 0; }\n  char *av2[] = {big[0], big[1], big[2], big[3], 0};\n  argc = exec_stack(pt, 0, av2, &sp);\n  t_eq(argc, 4, \"four 3000-byte arguments fit, returns 4\");\n  t_ok(m_count_mapped(pt) >= 3, \"stack grew by several pages\");\n  int cont = 1;\n  for (uint64 a = PGROUNDDOWN(sp); a < STACK_TOP; a += PGSIZE) if (!ismapped(pt, a)) cont = 0;\n  t_ok(cont, \"all pages from sp up to STACK_TOP are mapped\");\n  uint64 ua[5];\n  copyin(pt, 0, (char *)ua, sp, sizeof ua);\n  char chk[3001]; int good = 1;\n  for (int i = 0; i < 4; i++) { if (copyin(pt, 0, chk, ua[i], 3001) != 0 || strcmp(chk, big[i]) != 0) good = 0; }\n  t_ok(good && ua[4] == 0, \"contents of the 4 long arguments are correct\");\n  t_sec(\"Arguments too large\");\n  m_reset();\n  char *av3[MAXARG + 1];\n  for (int i = 0; i < 25; i++) av3[i] = big[i % 4];\n  av3[25] = 0;\n  t_eq(exec_stack(pt, 0, av3, &sp), -1, \"25 x 3000 bytes exceeds the stack window (16 pages), returns -1\");\n  int below = 0;\n  for (int i = 0; i < NMAP; i++) if (m_map[i].used && (m_map[i].pte & PTE_V) && m_map[i].va < STACK_LIMIT) below = 1;\n  t_ok(!below, \"no page below STACK_LIMIT was mapped\");\n  return t_finish();\n}\n"}, "p3misc": {"file": "kernel/proc.c", "test": "test_misc.c", "flags": "-Wall -Werror -O -fno-omit-frame-pointer -ggdb -fno-common", "pre": "/*@KTYPES*/\n/*@KVM*/\n#line 1 \"kernel/sysproc.h\"\n#define SBRK_EAGER 1\n#define SBRK_LAZY  2\n", "post": "/*@TESTLIB*/\n/*@VMMOCK*/\nstatic int a_n, a_t;\nvoid argint(int k, int *ip) { *ip = k == 0 ? a_n : a_t; }\nvoid argaddr(int k, uint64 *ip) { (void)k; *ip = 0; }\nuint64 vmfault(pagetable_t pt, uint64 psz, uint64 va, int read) { (void)pt; (void)psz; (void)va; (void)read; return 0; }\nstatic uint64 PT;\nstatic long sbrk2(int n, int t) { a_n = n; a_t = t; return (long)sys_sbrk(); }\nint main(void) {\n  t_start();\n  struct proc *p = &m_proc;\n  p->pagetable = &PT;\n  t_sec(\"1) proc_freepagetable\");\n  m_reset();\n  m_mapnew(p->pagetable, 0, PTE_R | PTE_W | PTE_U, 0); m_kalloc_n++;\n  for (int i = 1; i <= 3; i++) { m_mapnew(p->pagetable, STACK_TOP - i * PGSIZE, PTE_R | PTE_W | PTE_U, 0); m_kalloc_n++; }\n  proc_freepagetable(p->pagetable, PGSIZE);\n  t_eq(m_count_mapped(p->pagetable), 0, \"stack window pages and heap all unmapped\");\n  t_eq(m_kfree_n, 4, \"the 3 stack pages were freed too (do_free = 1)\");\n  t_ok(m_uvmfree_called && m_uvmfree_sz == PGSIZE, \"uvmfree(pagetable, sz) still called at the end\");\n  t_sec(\"2) growproc\");\n  m_reset();\n  p->sz = STACK_LIMIT - 2 * PGSIZE;\n  t_eq(growproc(2 * PGSIZE), 0, \"growing exactly to STACK_LIMIT succeeds\");\n  t_ok(p->sz == STACK_LIMIT, \"p->sz == STACK_LIMIT\");\n  t_eq(growproc(1), -1, \"one more byte would enter the stack window: returns -1\");\n  t_ok(p->sz == STACK_LIMIT, \"p->sz unchanged on failure\");\n  t_eq(growproc(-PGSIZE), 0, \"shrinking still works\");\n  t_sec(\"3) sys_sbrk lazy allocation\");\n  m_reset();\n  p->sz = STACK_LIMIT - PGSIZE;\n  uint64 old = p->sz;\n  t_eq(sbrk2(PGSIZE, SBRK_LAZY), (long)old, \"lazy grow exactly to STACK_LIMIT: returns the old sz\");\n  t_ok(p->sz == STACK_LIMIT, \"p->sz becomes STACK_LIMIT\");\n  t_eq(m_count_mapped(p->pagetable), 0, \"lazy sbrk allocates no physical pages\");\n  t_eq(sbrk2(1, SBRK_LAZY), -1, \"one more byte returns -1\");\n  t_eq(sbrk2(PGSIZE, SBRK_EAGER), -1, \"eager mode is limited by growproc too\");\n  t_sec(\"4) fetchaddr\");\n  m_reset();\n  p->sz = 2 * PGSIZE;\n  char *h = m_mapnew(p->pagetable, PGSIZE, PTE_R | PTE_W | PTE_U, 0);\n  char *s = m_mapnew(p->pagetable, STACK_TOP - PGSIZE, PTE_R | PTE_W | PTE_U, 0);\n  *(uint64 *)(h + 16) = 0x1111; *(uint64 *)(s + PGSIZE - 8) = 0x2222; *(uint64 *)(s + 40) = 0x3333;\n  uint64 v = 0;\n  t_ok(fetchaddr(PGSIZE + 16, &v) == 0 && v == 0x1111, \"heap address read as before\");\n  v = 0;\n  t_ok(fetchaddr(STACK_TOP - PGSIZE + 40, &v) == 0 && v == 0x3333, \"address in the stack window can be read\");\n  v = 0;\n  t_ok(fetchaddr(STACK_TOP - 8, &v) == 0 && v == 0x2222, \"last 8 bytes below STACK_TOP can be read\");\n  t_eq(fetchaddr(STACK_TOP - 4, &v), -1, \"crossing STACK_TOP returns -1\");\n  t_eq(fetchaddr(3 * PGSIZE, &v), -1, \"between p->sz and STACK_LIMIT returns -1\");\n  t_eq(fetchaddr(2 * PGSIZE - 4, &v), -1, \"crossing p->sz returns -1\");\n  return t_finish();\n}\n"}}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/foldgutter.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/brace-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/comment-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/keymap/sublime.min.js"></script>
 <script>
 {
 const EX = [
 /* ======================= P2 ======================= */
-{id:'p2pick', proj:'P2', day:1, file:'kernel/policy.c', title:'policy_pick：选下一个运行的进程',
+{id:'p2pick', titleEn:`policy_pick: choose the next process to run`, taskEn:`<p>Among <code>n</code> candidates, choose the next process to run and return its <b>index</b> in the array.</p>
+<ul><li>Skip entries with <code>runnable == 0</code>.</li><li>A lower <code>level</code> wins (Q0 before Q1).</li><li>Within the same level, pick the smallest <code>order</code> (FIFO).</li><li>Return <code>-1</code> if no entry is runnable. Do not modify <code>entry</code>.</li></ul>`, proj:'P2', day:1, file:'kernel/policy.c', title:'policy_pick：选下一个运行的进程',
 task:`<p>在 <code>n</code> 个候选里选出下一个要运行的进程，返回它在数组里的<b>下标</b>。</p>
 <ul><li>跳过 <code>runnable == 0</code> 的项</li><li>level 小的优先（Q0 先于 Q1）</li><li>同一 level 里选 <code>order</code> 最小的（FIFO）</li><li>一个可运行的都没有就返回 <code>-1</code>；不能修改 <code>entry</code></li></ul>`,
 tpl:`#include "policy.h"
@@ -228,7 +281,9 @@ pits:['<code>entry[i]</code> 是结构体，用 <code>.</code>；只有指针才
 '<code>best &lt; 0</code> 的判断要放在最前面，否则会访问 <code>entry[-1]</code>。'],
 checks:[['has',/-1/,'没有可运行进程时返回 -1'],['has',/entry\s*\[\s*\w+\s*\]\s*\.\s*runnable/,'用 entry[i].runnable 跳过不可运行的'],['has',/\.\s*level/,'比较 level'],['has',/\.\s*order/,'level 相同时比较 order'],['not',/entry\s*\[[^\]]*\]\s*->/,'entry[i] 是结构体，不能用 ->'],['has',/return\s+\w+\s*;/,'最后 return 下标']]},
 
-{id:'p2tick', proj:'P2', day:1, file:'kernel/policy.c', title:'policy_tick 和 policy_wake：时间片记账',
+{id:'p2tick', titleEn:`policy_tick and policy_wake: quantum accounting`, taskEn:`<p><code>policy_tick</code> is called once per timer tick and charges one tick to the current process:</p>
+<ul><li>After using <code>P2_HIGH</code> (2) ticks in Q0: demote to Q1, reset <code>used</code> to 0, return 1 (request a rotation).</li><li>After using <code>P2_LOW</code> (4) ticks in Q1: stay in Q1, reset <code>used</code> to 0, return 1.</li><li>Otherwise return 0.</li></ul>
+<p><code>policy_wake</code>: sleeping does not consume budget; on wakeup both <code>level</code> and <code>used</code> stay unchanged.</p>`, proj:'P2', day:1, file:'kernel/policy.c', title:'policy_tick 和 policy_wake：时间片记账',
 task:`<p>每个时钟 tick 调用一次 <code>policy_tick</code>，给当前进程记 1 个 tick：</p>
 <ul><li>Q0 累计用满 <code>P2_HIGH</code>（2）个 tick：降到 Q1，<code>used</code> 清零，返回 1（请求轮换）</li><li>Q1 用满 <code>P2_LOW</code>（4）个 tick：<b>留在 Q1</b>，<code>used</code> 清零，返回 1</li><li>其他情况返回 0</li></ul>
 <p><code>policy_wake</code>：睡眠不消耗预算，醒来时 level 和 used 都保持不变。</p>`,
@@ -275,7 +330,8 @@ pits:['写成 <code>used &gt; limit</code> 会多跑一个 tick；先加再用 <
 '用常量 <code>P2_HIGH</code>/<code>P2_LOW</code>，不要写死 2 和 4。'],
 checks:[['has',/s\s*->\s*used\s*\+\+|\+\+\s*s\s*->\s*used|s\s*->\s*used\s*\+=\s*1/,'先给 s->used 加 1'],['has',/P2_HIGH/,'用到 P2_HIGH'],['has',/P2_LOW/,'用到 P2_LOW'],['has',/s\s*->\s*level\s*=\s*1/,'Q0 到期时 level 改成 1'],['has',/s\s*->\s*used\s*=\s*0/,'到期时 used 清零'],['has',/return\s+1/,'到期返回 1'],['has',/return\s+0/,'没到期返回 0'],['not',/level\s*=\s*2/,'没有第三层，level 不能变成 2']]},
 
-{id:'p2boost', proj:'P2', day:1, file:'kernel/policy.c', title:'policy_boost_due 和 policy_boost：周期性提升',
+{id:'p2boost', titleEn:`policy_boost_due and policy_boost: periodic priority boost`, taskEn:`<p><code>policy_boost_due(elapsed)</code>: return 1 when <code>elapsed</code> is 50, 100, 150, ... (a positive multiple of <code>P2_BOOST</code>); return 0 for 0 and every other value.</p>
+<p><code>policy_boost(s)</code>: move the process back to Q0 and reset its budget. Calling it repeatedly must be harmless.</p>`, proj:'P2', day:1, file:'kernel/policy.c', title:'policy_boost_due 和 policy_boost：周期性提升',
 task:`<p><code>policy_boost_due(elapsed)</code>：elapsed 是 50、100、150……（<code>P2_BOOST</code> 的正整数倍）时返回 1，<b>0 和其他时刻返回 0</b>。</p>
 <p><code>policy_boost(s)</code>：把这个进程放回 Q0，预算清零。重复调用也不能出问题。</p>`,
 tpl:`#include "policy.h"
@@ -309,7 +365,9 @@ hints:['判断"是 50 的倍数"用 elapsed % P2_BOOST == 0。','0 % 50 也等�
 pits:['漏掉 <code>elapsed != 0</code> 会在 tick 0 就 boost。','<code>%</code> 比 <code>==</code> 优先级高，<code>elapsed % P2_BOOST == 0</code> 不用加括号；但 <code>&amp;&amp;</code> 两边各自是完整的比较。'],
 checks:[['has',/%\s*P2_BOOST/,'用 % P2_BOOST 判断倍数'],['has',/elapsed\s*!=\s*0|elapsed\s*>\s*0|elapsed\s*&&|!\s*elapsed/,'排除 elapsed == 0'],['has',/s\s*->\s*level\s*=\s*0/,'level 回到 0'],['has',/s\s*->\s*used\s*=\s*0/,'used 清零']]},
 
-{id:'p2q1', type:'qa', short:'报告：派发次数和 ready', proj:'P2', day:1, file:'报告 Q1', title:'报告题：RR 的派发次数、ready 和 sleep',
+{id:'p2q1', titleEn:`Report: RR dispatch counts, ready and sleep`, taskEn:`<p>Output of the RR experiment (run / ready / sleep / elapsed / dispatches for each job):</p>
+<ul><li>RR-1 (quantum 1): Job 0 run=80, dispatches=<b>80</b>; Job 2 run=6, ready=9, sleep=17, elapsed=32</li><li>RR-4 (quantum 4): Job 0 run=80, dispatches=<b>20</b></li></ul>
+<p>Answer: (1) What is the difference between <i>ready</i> and <i>sleep</i>? Use Job 2's row to verify elapsed = run + ready + sleep. (2) Why is Job 0 dispatched 80 times in one configuration and 20 times in the other?</p>`, type:'qa', short:'报告：派发次数和 ready', proj:'P2', day:1, file:'报告 Q1', title:'报告题：RR 的派发次数、ready 和 sleep',
 task:`<p>RR 实验的输出（每个 job 的 run / ready / sleep / elapsed / dispatches）：</p>
 <ul><li>RR-1（时间片 1）：Job 0 run=80、dispatches=<b>80</b>；Job 2 run=6、ready=9、sleep=17、elapsed=32</li><li>RR-4（时间片 4）：Job 0 run=80、dispatches=<b>20</b></li></ul>
 <p>回答：(1) ready 和 sleep 有什么区别？用 Job 2 那一行验证 elapsed = run + ready + sleep。(2) 为什么 Job 0 在两种配置下的派发次数是 80 和 20？</p>`,
@@ -332,7 +390,8 @@ hints:['ready 是"能跑但没轮到"，sleep 是"根本不能跑"。','Job 0 �
 pits:['把 sleep 也算成 CPU 等待时间是错的：睡眠的进程调度器根本选不到。','不要从派发次数推出"上下文切换开销"，题目明确说不能这样推断。'],
 checks:[['kw',['runnable','可运行','能跑','就绪'],'说明 ready 是可运行但在等 CPU'],['kw',['sleep','睡眠','阻塞','block'],'说明 sleep 是阻塞、不可运行'],['kw',['32'],'用 6 + 9 + 17 = 32 验证恒等式'],['kw',['80'],'提到 80 次派发'],['kw',['20'],'提到 20 次派发'],['kw',['时间片','quantum'],'用时间片长度解释派发次数']]},
 
-{id:'p2q5', type:'qa', short:'报告：boost 和睡眠', proj:'P2', day:1, file:'报告 Q5', title:'报告题：boost 后再降级、睡眠不能保住 Q0',
+{id:'p2q5', titleEn:`Report: demotion after boost, and why sleeping does not keep Q0`, taskEn:`<p>MLFQ output: Job 0 (long CPU-bound job) has <b>demotions=2, boosts=1</b>. Job 2 (runs 1 tick then <code>pause(3)</code>, 6 rounds) has ready = <b>22</b> under both RR-4 and MLFQ, and demotions=1.</p>
+<p>Answer: (1) Why is a long CPU-bound job demoted again after a boost? (2) Why can Job 2 not stay in Q0 forever even though it sleeps often?</p>`, type:'qa', short:'报告：boost 和睡眠', proj:'P2', day:1, file:'报告 Q5', title:'报告题：boost 后再降级、睡眠不能保住 Q0',
 task:`<p>MLFQ 实验输出：Job 0（长 CPU 任务）<b>demotions=2、boosts=1</b>；Job 2（每轮跑 1 个 tick 再 pause(3)，共 6 轮）的 ready 在 RR-4 和 MLFQ 下都是 <b>22</b>，demotions=1。</p>
 <p>回答：(1) 为什么一个长 CPU 任务 boost 之后又会被降级？(2) 为什么 Job 2 经常睡眠，也不能保证一直留在 Q0？</p>`,
 tpl:'',
@@ -352,7 +411,9 @@ hints:['boost 只给了一份新的 2-tick 预算，CPU 密集型任务两个 ti
 pits:['以为"睡眠 = 交互式 = 一直留在 Q0"：在这个题的规则里，used 是累积的。','题目没有要求 MLFQ 一定比 RR 好，要按实际数据解释。'],
 checks:[['kw',['boost','提升'],'说明 boost 把它放回 Q0'],['kw',['2 个','两个','2-tick','P2_HIGH','2 tick'],'说明 Q0 预算只有 2 个 tick'],['kw',['行为','CPU 密集','cpu-bound','CPU-bound','一直占用'],'说明它的行为没有变'],['kw',['used','预算','budget'],'提到已用预算 used'],['kw',['累积','累加','accumulate','不清零','不会退还','保留','preserve'],'说明 used 在唤醒之间累积']]},
 /* ======================= P1 ======================= */
-{id:'p1bbinit', proj:'P1', day:1, file:'include/sync_utils.h + src/sync_utils.c', short:'有界缓冲区 init/destroy', title:'有界缓冲区：结构体字段、init、destroy',
+{id:'p1bbinit', titleEn:`Bounded buffer: struct fields, init, destroy`, taskEn:`<p>First complete the fields of <code>bb_t</code>: a circular array of <code>food_tray_t*</code>, the capacity, <code>head</code>/<code>tail</code>/<code>count</code>, two semaphores (free slots <code>empty</code>, filled slots <code>full</code>) and one mutex.</p>
+<p>Then write <code>bb_init</code>: allocate the array, zero the counters, initialize <code>empty</code> to <code>capacity</code> and <code>full</code> to 0, and initialize the mutex. Return 0 on success and -1 on failure; on failure, clean up whatever was already initialized. <code>bb_destroy</code> releases all resources.</p>
+<p class="note">The test accesses these field names directly: <code>buf cap head tail count empty full m</code>.</p>`, proj:'P1', day:1, file:'include/sync_utils.h + src/sync_utils.c', short:'有界缓冲区 init/destroy', title:'有界缓冲区：结构体字段、init、destroy',
 task:`<p>先补全 <code>bb_t</code> 的字段：存 <code>food_tray_t*</code> 的<b>环形数组</b>、容量、head/tail/count、两个信号量（空位 <code>empty</code>、已放 <code>full</code>）、一个 mutex。</p>
 <p>再写 <code>bb_init</code>：分配数组，计数清零，<code>empty</code> 初值为 capacity，<code>full</code> 初值为 0，初始化 mutex。成功返回 0，失败返回 -1，失败时要把已经初始化的东西清理掉。<code>bb_destroy</code> 释放所有资源。</p>`,
 tpl:`#include "sync_utils.h"
@@ -414,7 +475,9 @@ hints:['buf 是"指针的数组"，类型写 food_tray_t **buf。','calloc(capac
 pits:['<code>sizeof(food_tray_t)</code> 和 <code>sizeof(food_tray_t*)</code> 不一样，这里要后者。','<code>sem_init(q-&gt;empty, ...)</code> 漏了 <code>&amp;</code>，传的是结构体本身，编译报错。','字段要写成 <code>q-&gt;head</code>，不能只写 <code>head</code>。'],
 checks:[['has',/food_tray_t\s*\*\s*\*\s*\w+/,'buf 的类型是 food_tray_t **'],['has',/sem_t\s+\w+/,'有 sem_t 字段'],['has',/pthread_mutex_t\s+\w+/,'有 pthread_mutex_t 字段'],['has',/(calloc|malloc)\s*\(/,'分配数组'],['has',/sizeof\s*\(\s*food_tray_t\s*\*\s*\)/,'元素大小是 sizeof(food_tray_t*)'],['has',/sem_init\s*\(\s*&\s*q\s*->\s*\w+\s*,\s*0\s*,\s*capacity\s*\)/,'empty 用 sem_init(&q->..., 0, capacity)'],['has',/sem_init\s*\(\s*&\s*q\s*->\s*\w+\s*,\s*0\s*,\s*0\s*\)/,'full 初值为 0'],['has',/pthread_mutex_init\s*\(\s*&\s*q\s*->/,'pthread_mutex_init(&q->...)'],['has',/free\s*\(\s*q\s*->\s*\w+\s*\)/,'destroy 里 free 数组'],['has',/sem_destroy/,'destroy 里销毁信号量'],['has',/pthread_mutex_destroy/,'destroy 里销毁 mutex']]},
 
-{id:'p1bbput', proj:'P1', day:1, file:'src/sync_utils.c', short:'有界缓冲区 put/take', title:'有界缓冲区：put、take、count',
+{id:'p1bbput', titleEn:`Bounded buffer: put, take, count`, taskEn:`<p>Using the <code>bb_t</code> from the previous exercise:</p>
+<ul><li><code>bb_put</code>: block while the buffer is full, then store <code>tray</code> at <code>tail</code>.</li><li><code>bb_take</code>: block while it is empty, then remove and return the item at <code>head</code>.</li><li><code>bb_count</code>: read the current count while holding the lock.</li></ul>
+<p>This is the classic template from lectures and past exams.</p>`, proj:'P1', day:1, file:'src/sync_utils.c', short:'有界缓冲区 put/take', title:'有界缓冲区：put、take、count',
 task:`<p>用上一题的 <code>bb_t</code>：</p><ul><li><code>bb_put</code>：缓冲区满时阻塞，把 tray 放到 tail</li><li><code>bb_take</code>：空时阻塞，从 head 取出并返回</li><li><code>bb_count</code>：<b>加锁</b>读出当前个数</li></ul><p>这是课上和往年卷都考过的经典模板。</p>`,
 tpl:`#include "sync_utils.h"
 // typedef struct {
@@ -467,7 +530,8 @@ hints:['口诀：先 wait 计数信号量，再 lock；先 unlock，再 post。'
 pits:['先 lock 再 <code>sem_wait(empty)</code>：缓冲区满时生产者拿着锁睡觉，消费者拿不到锁，<b>死锁</b>。','取地址：<code>sem_wait(&amp;q-&gt;empty)</code>，不是 <code>sem_wait(q-&gt;empty)</code>。','<code>bb_count</code> 也要加锁。'],
 checks:[['before',/sem_wait\s*\(\s*&\s*q\s*->\s*empty/,/pthread_mutex_lock/,'put：先 sem_wait(&q->empty)，再加锁','bb_put'],['before',/pthread_mutex_unlock/,/sem_post\s*\(\s*&\s*q\s*->\s*full/,'put：先解锁，再 sem_post(&q->full)','bb_put'],['before',/sem_wait\s*\(\s*&\s*q\s*->\s*full/,/pthread_mutex_lock/,'take：先 sem_wait(&q->full)，再加锁','bb_take'],['before',/pthread_mutex_unlock/,/sem_post\s*\(\s*&\s*q\s*->\s*empty/,'take：先解锁，再 sem_post(&q->empty)','bb_take'],['has',/%\s*q\s*->\s*cap/,'环形下标 % q->cap'],['has',/q\s*->\s*count\s*\+\+|\+\+\s*q\s*->\s*count/,'put 里 count++'],['has',/q\s*->\s*count\s*--|--\s*q\s*->\s*count/,'take 里 count--'],['count',/pthread_mutex_lock/g,3,'三个函数都要加锁（bb_count 也要）']]},
 
-{id:'p1rwstruct', proj:'P1', day:1, file:'include/sync_utils.h + src/sync_utils.c', short:'读写锁 结构体/init', title:'读写锁：rwlock_t 字段、rw_init、rw_destroy',
+{id:'p1rwstruct', titleEn:`Reader-writer lock: rwlock_t fields, rw_init, rw_destroy`, taskEn:`<p>Complete the 7 fields of <code>rwlock_t</code>: a mutex <code>m</code> protecting all fields, a semaphore <code>wlock</code> that writers sleep on, the number of active readers <code>readers</code>, waiting readers <code>readers_waiting</code>, waiting writers <code>writers_waiting</code>, a flag <code>writer_active</code>, and a condition variable <code>ok_to_read</code> that readers wait on.</p>
+<p>Then write <code>rw_init</code> (initialize the mutex, the condition variable and the semaphore, zero the counters; return 0 on success, -1 on failure after cleaning up) and <code>rw_destroy</code>.</p>`, proj:'P1', day:1, file:'include/sync_utils.h + src/sync_utils.c', short:'读写锁 结构体/init', title:'读写锁：rwlock_t 字段、rw_init、rw_destroy',
 task:`<p>补全 <code>rwlock_t</code> 的 7 个字段：保护所有字段的 mutex <code>m</code>、写者睡觉用的信号量 <code>wlock</code>、活跃读者数 <code>readers</code>、等待读者数 <code>readers_waiting</code>、等待写者数 <code>writers_waiting</code>、是否有写者在写 <code>writer_active</code>、读者等待用的条件变量 <code>ok_to_read</code>。</p>
 <p>再写 <code>rw_init</code>（初始化 mutex、条件变量、信号量，计数清零；成功 0，失败 -1 并清理）和 <code>rw_destroy</code>。</p>`,
 tpl:`#include "sync_utils.h"
@@ -523,7 +587,9 @@ void rw_destroy(rwlock_t *rw) {
 hints:['字段名要和后面 rw_rlock 等函数里用的一致：m、wlock、readers、readers_waiting、writers_waiting、writer_active、ok_to_read。','三个初始化函数：pthread_mutex_init(&rw->m, NULL)、pthread_cond_init(&rw->ok_to_read, NULL)、sem_init(&rw->wlock, 0, 0)。','它们成功都返回 0，所以 if (pthread_mutex_init(...)) 表示失败。'],
 pits:['<code>pthread_mutex_init(rw-&gt;m, NULL)</code> 漏了 <code>&amp;</code>。','写成 <code>if (pthread_mutex_init(...) == -1)</code> 不对：失败时返回的是错误码（正数），不是 -1。<code>sem_init</code> 失败才返回 -1。','中途失败要把前面已经初始化的销毁掉。'],
 checks:[['has',/pthread_mutex_t\s+m\s*;/,'字段 pthread_mutex_t m'],['has',/sem_t\s+wlock\s*;/,'字段 sem_t wlock'],['has',/bool\s+writer_active\s*;/,'字段 bool writer_active'],['has',/pthread_cond_t\s+ok_to_read\s*;/,'字段 pthread_cond_t ok_to_read'],['count',/int\s+(readers|readers_waiting|writers_waiting)\s*;/g,3,'三个 int 计数字段'],['has',/pthread_mutex_init\s*\(\s*&\s*rw\s*->\s*m\s*,\s*NULL\s*\)/,'pthread_mutex_init(&rw->m, NULL)'],['has',/pthread_cond_init\s*\(\s*&\s*rw\s*->\s*ok_to_read\s*,\s*NULL\s*\)/,'pthread_cond_init(&rw->ok_to_read, NULL)'],['has',/sem_init\s*\(\s*&\s*rw\s*->\s*wlock\s*,\s*0\s*,\s*0\s*\)/,'sem_init(&rw->wlock, 0, 0)'],['has',/writer_active\s*=\s*false/,'writer_active 初值 false'],['has',/sem_destroy\s*\(\s*&\s*rw\s*->\s*wlock\s*\)/,'destroy 里 sem_destroy'],['has',/pthread_cond_destroy/,'destroy 里 pthread_cond_destroy'],['has',/pthread_mutex_destroy/,'destroy 里 pthread_mutex_destroy']]},
-{id:'p1rw', proj:'P1', day:1, file:'src/readers_writers.c', title:'读者优先的读写锁',
+{id:'p1rw', titleEn:`Readers-preference reader-writer lock`, taskEn:`<p>Implement a readers-preference reader-writer lock:</p>
+<ul><li>A reader blocks only while a writer is <i>writing</i> (waiting writers do not stop readers).</li><li>When the last reader leaves and a writer is waiting, wake one writer.</li><li>A writer enters only when there are no readers and no writer.</li><li>When a writer leaves: if readers are waiting, wake <b>all</b> of them (readers preference); otherwise wake one writer.</li></ul>
+<p>Readers sleep on the condition variable <code>ok_to_read</code>; writers sleep on the semaphore <code>wlock</code> (initial value 0, used as a "wake a writer" signal).</p>`, proj:'P1', day:1, file:'src/readers_writers.c', title:'读者优先的读写锁',
 task:`<p>实现<b>读者优先</b>的读写锁：</p><ul><li>读者只在<b>有写者正在写</b>时阻塞（有写者在等也不管）</li><li>最后一个读者离开时，如果有写者在等，唤醒一个写者</li><li>写者要等到没有读者、也没有写者时才能进入</li><li>写者离开时：有读者在等就唤醒所有读者（读者优先），否则唤醒一个写者</li></ul><p>读者睡在条件变量 <code>ok_to_read</code> 上，写者睡在信号量 <code>wlock</code> 上（初值 0，当作"叫醒写者"的信号）。</p>`,
 tpl:`#include "sync_utils.h"
 // typedef struct {
@@ -597,7 +663,8 @@ hints:['四个函数都是同一个外壳：pthread_mutex_lock(&rw->m) …… pt
 pits:['写者拿着 m 去 <code>sem_wait</code>：没人能进来 post，<b>死锁</b>。条件变量的 wait 会自动放锁，信号量不会。','等待条件要用 <code>while</code>：醒来时条件可能又不成立了。','叫醒所有读者用 <code>broadcast</code>，用 <code>signal</code> 只会叫醒一个。'],
 checks:[['has',/while\s*\(\s*rw\s*->\s*writer_active\s*\)/,'读者用 while (rw->writer_active) 等待','rw_rlock'],['has',/pthread_cond_wait\s*\(\s*&\s*rw\s*->\s*ok_to_read\s*,\s*&\s*rw\s*->\s*m\s*\)/,'pthread_cond_wait(&rw->ok_to_read, &rw->m)'],['has',/readers\s*==\s*0/,'runlock 判断最后一个读者','rw_runlock'],['has',/sem_post\s*\(\s*&\s*rw\s*->\s*wlock\s*\)/,'用 sem_post(&rw->wlock) 叫醒写者'],['before',/pthread_mutex_unlock/,/sem_wait/,'wlock：sem_wait 之前先解锁 m','rw_wlock'],['has',/writer_active\s*=\s*true/,'写者进入时 writer_active = true'],['has',/pthread_cond_broadcast\s*\(\s*&\s*rw\s*->\s*ok_to_read\s*\)/,'写者离开时 broadcast 叫醒所有读者'],['not',/if\s*\([^;{]*\)\s*pthread_cond_wait/,'等待条件要用 while，不能用 if']]},
 
-{id:'p1rwminit', proj:'P1', day:1, file:'include/sync_utils.h + src/rwlock_monitor.c', short:'monitor 结构体/init', title:'monitor 读写锁：结构体字段、rwm_init、rwm_destroy',
+{id:'p1rwminit', titleEn:`Monitor reader-writer lock: struct fields, rwm_init, rwm_destroy`, taskEn:`<p>Complete <code>rwlock_monitor_t</code>: a mutex <code>m</code>, two condition variables <code>ok_to_read</code> and <code>ok_to_write</code>, four counters <code>AR WR AW WW</code> (active readers, waiting readers, active writers, waiting writers), <code>writer_batch_count</code> and <code>phase</code>.</p>
+<p>Then write <code>rwm_init</code> (initialize everything, <code>phase</code> starts as <code>RWM_PHASE_WRITER</code>; return 0 on success, -1 on failure after cleaning up) and <code>rwm_destroy</code>.</p>`, proj:'P1', day:1, file:'include/sync_utils.h + src/rwlock_monitor.c', short:'monitor 结构体/init', title:'monitor 读写锁：结构体字段、rwm_init、rwm_destroy',
 task:`<p>补全 <code>rwlock_monitor_t</code>：一个 mutex <code>m</code>、两个条件变量 <code>ok_to_read</code> 和 <code>ok_to_write</code>、四个计数 <code>AR WR AW WW</code>（活跃读者、等待读者、活跃写者、等待写者）、<code>writer_batch_count</code>、<code>phase</code>。</p>
 <p>再写 <code>rwm_init</code>（全部初始化，phase 初值为 <code>RWM_PHASE_WRITER</code>；成功 0，失败 -1 并清理）和 <code>rwm_destroy</code>。</p>`,
 tpl:`#include "sync_utils.h"
@@ -654,7 +721,9 @@ void rwm_destroy(rwlock_monitor_t *rw) {
 hints:['这个 monitor 版本只用 mutex 和条件变量，没有信号量。','两个条件变量都要 pthread_cond_init，destroy 时也都要销毁。','失败清理可以用 goto 标签。'],
 pits:['少初始化一个条件变量，之后 wait/signal 行为未定义。','字段名要和 rwm_rlock 等函数里的一致（AR、WR、AW、WW 是大写）。'],
 checks:[['has',/pthread_mutex_t\s+m\s*;/,'字段 pthread_mutex_t m'],['count',/pthread_cond_t\s+\w+/g,2,'两个条件变量字段'],['has',/int\s+AR\b|int\s+AR\s*,/,'计数字段 AR WR AW WW'],['has',/writer_batch_count\s*;/,'字段 writer_batch_count'],['has',/int\s+phase\s*;/,'字段 phase'],['has',/pthread_mutex_init\s*\(\s*&\s*rw\s*->\s*m/,'初始化 mutex'],['count',/pthread_cond_init\s*\(/g,2,'两个条件变量都 pthread_cond_init'],['has',/phase\s*=\s*RWM_PHASE_WRITER/,'phase 初值 RWM_PHASE_WRITER'],['count',/pthread_cond_destroy\s*\(/g,2,'两个条件变量都要销毁'],['has',/pthread_mutex_destroy/,'销毁 mutex']]},
-{id:'p1rwm', proj:'P1', day:1, file:'src/rwlock_monitor.c', title:'monitor 版读写锁：写者优先 + 批次公平',
+{id:'p1rwm', titleEn:`Monitor reader-writer lock: writer preference with batch fairness`, taskEn:`<p>Use one mutex and two condition variables to build a writer-preference reader-writer lock (the AR/WR/AW/WW monitor from lecture) that also prevents reader starvation:</p>
+<ul><li>A reader waits while a writer is writing, or (a writer is waiting <b>and</b> the phase is writer phase).</li><li>A writer waits while anyone is reading or writing, or (the phase is reader phase <b>and</b> readers are waiting).</li><li>A writer that enters while readers are waiting increments <code>writer_batch_count</code>. When a writer leaves, if readers are waiting and the batch has reached <code>RWM_WRITER_BATCH</code> (or no writer is waiting), switch to reader phase and wake all readers.</li><li>Always wait in a <code>while</code> loop (Mesa semantics).</li></ul>
+<p>This is the hardest one: on the first pass you may read the answer, understand it, then write it from memory.</p>`, proj:'P1', day:1, file:'src/rwlock_monitor.c', title:'monitor 版读写锁：写者优先 + 批次公平',
 task:`<p>用一个 mutex 加两个条件变量实现<b>写者优先</b>的读写锁（课上 monitor 的 AR/WR/AW/WW 写法），并且防止读者饿死：</p>
 <ul><li>读者等待条件：有写者在写，<b>或</b>（有写者在等 <b>且</b> 当前是 writer phase）</li><li>写者等待条件：有人在读或写，<b>或</b>（当前是 reader phase <b>且</b> 有读者在等）</li><li>写者在有读者等待时插队进入，<code>writer_batch_count</code> 加 1；写者离开时，如果有读者在等，并且已经插队满 <code>RWM_WRITER_BATCH</code> 次（或者没有写者在等了），切到 reader phase，叫醒所有读者</li><li>等待一律用 <code>while</code>（Mesa 语义）</li></ul>
 <p>这题最难，第一遍可以先看答案，弄懂再自己默写。</p>`,
@@ -746,7 +815,8 @@ pits:['<code>if</code> 包 <code>pthread_cond_wait</code> 是错的，必须 <co
 checks:[['has',/rw\s*->\s*WR\s*\+\+/,'读者进来先 WR++'],['has',/rw\s*->\s*WW\s*\+\+/,'写者进来先 WW++'],['count',/while\s*\(/g,2,'读者和写者都用 while 等待'],['has',/pthread_cond_wait\s*\(\s*&\s*rw\s*->\s*ok_to_read/,'读者在 ok_to_read 上等'],['has',/pthread_cond_wait\s*\(\s*&\s*rw\s*->\s*ok_to_write/,'写者在 ok_to_write 上等'],['has',/RWM_PHASE_READER/,'用到 reader phase'],['has',/RWM_WRITER_BATCH/,'用 RWM_WRITER_BATCH 限制插队'],['has',/pthread_cond_broadcast\s*\(\s*&\s*rw\s*->\s*ok_to_read/,'放读者用 broadcast'],['has',/pthread_cond_signal\s*\(\s*&\s*rw\s*->\s*ok_to_write/,'放写者用 signal'],['not',/if\s*\([^;{]*\)\s*pthread_cond_wait/,'等待条件要用 while，不能用 if']]},
 
 /* ======================= A4 ======================= */
-{id:'a4layout', proj:'A4', day:2, file:'kernel/fs.h + kernel/file.h', title:'inode 新布局：10 直接 + 1 一级间接 + 2 双重间接',
+{id:'a4layout', titleEn:`New inode layout: 10 direct + 1 singly-indirect + 2 doubly-indirect`, taskEn:`<p>The original inode has 12 direct pointers and 1 singly-indirect pointer. Change it to 10 direct + 1 singly-indirect + 2 doubly-indirect pointers, keeping the total number of pointers in the inode (13). Complete the macros and the length of <code>addrs</code>. The in-memory <code>struct inode</code> (file.h) must have an <code>addrs</code> array of the same length as the on-disk one.</p>
+<p>A block is 1024 bytes and a block number is 4 bytes, so one indirect block holds 256 block numbers.</p>`, proj:'A4', day:2, file:'kernel/fs.h + kernel/file.h', title:'inode 新布局：10 直接 + 1 一级间接 + 2 双重间接',
 task:`<p>原来是 12 个直接指针加 1 个一级间接。改成 <b>10 个直接 + 1 个一级间接 + 2 个双重间接</b>，inode 里的指针总数不变（13 个）。补全宏定义和 <code>addrs</code> 的长度。内存里的 <code>struct inode</code>（file.h）的 <code>addrs</code> 必须和磁盘上的一样长。</p>
 <p>算一下：一个块 1024 字节，每个块号 4 字节，所以一个间接块存 256 个块号。</p>`,
 tpl:`// kernel/fs.h
@@ -796,7 +866,8 @@ hints:['NDIRECT 改成 10；addrs 长度 = 10 个直接 + 1 + 2 = NDIRECT+3。',
 pits:['宏不加括号：<code>#define DNINDIRECT NINDIRECT * NINDIRECT</code>，那么 <code>bn / DNINDIRECT</code> 会展开成 <code>bn / NINDIRECT * NINDIRECT</code>，结果完全不对。','只改了 fs.h 没改 file.h 的 <code>struct inode</code>，两边长度不一致。','改了 NDIRECT 以后，一级间接仍然在 <code>addrs[NDIRECT]</code>，代码里不要写死 12。'],
 checks:[['has',/#define\s+NDIRECT\s+10\b/,'NDIRECT 为 10'],['has',/#define\s+DNINDIRECT\s+\(\s*NINDIRECT\s*\*\s*NINDIRECT\s*\)/,'DNINDIRECT 定义为 (NINDIRECT * NINDIRECT)，带括号'],['has',/#define\s+MAXFILE\s+\(\s*NDIRECT\s*\+\s*NINDIRECT\s*\+\s*2\s*\*\s*DNINDIRECT\s*\)/,'MAXFILE = (NDIRECT + NINDIRECT + 2 * DNINDIRECT)'],['count',/addrs\s*\[\s*NDIRECT\s*\+\s*3\s*\]/g,2,'dinode 和 inode 的 addrs 都是 [NDIRECT+3]']]},
 
-{id:'a4bmap', proj:'A4', day:2, file:'kernel/fs.c', title:'bmap：双重间接块映射',
+{id:'a4bmap', titleEn:`bmap: doubly-indirect block mapping`, taskEn:`<p><code>bmap(ip, bn)</code> maps logical block <code>bn</code> of a file to a disk block number, allocating it if needed. The direct and singly-indirect parts are given; complete the doubly-indirect part:</p>
+<ul><li>After subtracting the singly-indirect range, decide which doubly-indirect slot <code>bn</code> falls in (<code>addrs[NDIRECT+1]</code> or <code>addrs[NDIRECT+2]</code>).</li><li>Level-1 index = <code>bn / NINDIRECT</code>, level-2 index = <code>bn % NINDIRECT</code>.</li><li>At every level: <code>balloc</code> if not allocated; <code>log_write</code> an indirect block you modify; every <code>bread</code> needs a <code>brelse</code>.</li></ul>`, proj:'A4', day:2, file:'kernel/fs.c', title:'bmap：双重间接块映射',
 task:`<p><code>bmap(ip, bn)</code> 把文件里的第 bn 个逻辑块换成磁盘块号，没分配就分配。直接块和一级间接块已经给出，补全<b>双重间接</b>部分：</p>
 <ul><li>减掉一级间接的范围后，bn 落在第几个双重间接槽（<code>addrs[NDIRECT+1]</code> 或 <code>addrs[NDIRECT+2]</code>）</li><li>第一级下标 = <code>bn / NINDIRECT</code>，第二级下标 = <code>bn % NINDIRECT</code></li><li>每一层：没分配就 <code>balloc</code>；改了间接块要 <code>log_write</code>；每个 <code>bread</code> 都要 <code>brelse</code></li></ul>`,
 tpl:`static uint
@@ -888,7 +959,7 @@ hints:['照抄一级间接的写法，只是多走一层。先 bn -= NINDIRECT�
 pits:['漏了 <code>bn -= NINDIRECT</code>，所有双重间接块都会算错位置。','<code>a = bp-&gt;data</code> 不强转：data 是 <code>uchar[]</code>，必须写 <code>(uint*)bp-&gt;data</code>。','提前 return 的路径上忘了 <code>brelse</code>，buffer 用光后 panic。','改了间接块忘了 <code>log_write</code>，崩溃恢复后数据丢失。'],
 checks:[['has',/bn\s*-=\s*NINDIRECT/,'先 bn -= NINDIRECT'],['has',/NDIRECT\s*\+\s*1/,'双重间接从 addrs[NDIRECT+1] 开始'],['has',/\/\s*DNINDIRECT/,'用 bn / DNINDIRECT 选槽'],['has',/%\s*DNINDIRECT|%=\s*DNINDIRECT/,'用 % DNINDIRECT 得到树内偏移'],['has',/\/\s*NINDIRECT/,'第一级下标 / NINDIRECT'],['has',/%\s*NINDIRECT/,'第二级下标 % NINDIRECT'],['count',/bread\s*\(/g,3,'一共 3 次 bread（一级间接 1 次 + 双重间接 2 次）'],['count',/brelse\s*\(/g,3,'每个 bread 都有 brelse'],['count',/log_write\s*\(/g,3,'改间接块后 log_write'],['count',/\(\s*uint\s*\*\s*\)\s*bp\s*->\s*data/g,3,'bp->data 强转成 (uint*)']]},
 
-{id:'a4itrunc', proj:'A4', day:2, file:'kernel/fs.c', title:'itrunc：释放双重间接树',
+{id:'a4itrunc', titleEn:`itrunc: free the doubly-indirect trees`, taskEn:`<p>When a file is deleted or truncated, <code>itrunc</code> frees every block it uses. The direct and singly-indirect parts are given; complete freeing of the two doubly-indirect trees: free the data blocks first, then the level-2 blocks, then the level-1 block, and set <code>addrs[i]</code> to 0.</p>`, proj:'A4', day:2, file:'kernel/fs.c', title:'itrunc：释放双重间接树',
 task:`<p>文件被删除或截断时，<code>itrunc</code> 要释放它占的所有块。直接块和一级间接已经给出，补全两棵<b>双重间接树</b>的释放：从数据块开始往上，先释放数据块，再释放第二级块，最后释放第一级块，并把 <code>addrs[i]</code> 清零。</p>`,
 tpl:`void
 itrunc(struct inode *ip)
@@ -947,7 +1018,8 @@ hints:['外层循环 i 从 NDIRECT+1 到 NDIRECT+2。','三层循环：第一级
 pits:['先 <code>bfree</code> 索引块、再去读它的内容：块可能已经被别人重新分配。要<b>从下往上</b>释放。','内层复用了外层的 <code>bp</code>/<code>a</code>，外层循环读到的就是错的数据。','忘了 <code>ip-&gt;addrs[i] = 0</code>。'],
 checks:[['has',/NDIRECT\s*\+\s*1/,'从 addrs[NDIRECT+1] 开始'],['has',/NDIRECT\s*\+\s*3|NDIRECT\s*\+\s*2/,'到 addrs[NDIRECT+2] 结束'],['count',/bread\s*\(/g,3,'外层读第一级块、内层读第二级块'],['count',/brelse\s*\(/g,3,'每个 bread 都有 brelse'],['count',/bfree\s*\(/g,6,'数据块、第二级块、第一级块都要 bfree'],['has',/ip\s*->\s*addrs\s*\[\s*i\s*\]\s*=\s*0/,'把 ip->addrs[i] 清零']]},
 
-{id:'a4symlink', proj:'A4', day:2, file:'kernel/sysfile.c', title:'sys_symlink：创建符号链接',
+{id:'a4symlink', titleEn:`sys_symlink: create a symbolic link`, taskEn:`<p><code>int symlink(char *target, char *path);</code> creates an inode of type <code>T_SYMLINK</code> at <code>path</code> and writes the string <code>target</code> (including its terminating <code>'\\\\0'</code>) as its data.</p>
+<ul><li><code>target</code> does not have to exist; an empty <code>target</code> returns -1.</li><li>If <code>path</code> already exists, return -1.</li><li>All file-system operations must be inside <code>begin_op()</code>/<code>end_op()</code>; every return path must call <code>end_op</code>.</li></ul>`, proj:'A4', day:2, file:'kernel/sysfile.c', title:'sys_symlink：创建符号链接',
 task:`<p><code>int symlink(char *target, char *path);</code></p><ul><li>在 path 处新建一个 <code>T_SYMLINK</code> 类型的 inode，把 target 字符串（<b>连同结尾的 '\\0'</b>）写进它的数据</li><li>target 不需要存在；空字符串的 target 返回 -1</li><li>path 已经存在时返回 -1</li><li>所有文件系统操作要包在 <code>begin_op()</code>/<code>end_op()</code> 里，<b>每条返回路径都要 end_op</b></li></ul>`,
 tpl:`// 可用：
 //   argstr(n, buf, max)      取第 n 个字符串参数，返回长度，失败 -1
@@ -994,21 +1066,124 @@ hints:['先用两个 char 数组接参数：argstr(0, target, MAXPATH) 和 argst
 pits:['create 失败时直接 <code>return -1</code>，漏了 <code>end_op()</code>：日志事务一直没结束，之后所有文件操作都卡住。','只写 n 个字节，没写结尾的 <code>\\0</code>，读出来的路径后面可能带垃圾字符。','<code>writei</code> 第三个参数是 <code>uint64</code>，要写 <code>(uint64)target</code>。'],
 checks:[['count',/argstr\s*\(/g,2,'用 argstr 取两个字符串参数'],['has',/begin_op\s*\(\s*\)/,'调用 begin_op()'],['has',/create\s*\(\s*path\s*,\s*T_SYMLINK/,'create(path, T_SYMLINK, 0, 0)'],['before',/begin_op/,/create\s*\(/,'begin_op 要在 create 之前'],['has',/writei\s*\(/,'用 writei 写入 target'],['has',/\(\s*uint64\s*\)\s*target/,'writei 的地址参数强转 (uint64)target'],['has',/\+\s*1/,'长度写 n + 1，带上结尾的 \\0'],['has',/iunlockput\s*\(\s*ip\s*\)/,'iunlockput(ip)'],['count',/end_op\s*\(\s*\)/g,2,'出错路径和正常路径都要 end_op()']]},
 
-{id:'a4open', proj:'A4', day:2, file:'kernel/sysfile.c', title:'sys_open：跟随符号链接',
+{id:'a4open', titleEn:`sys_open: follow symbolic links`, taskEn:`<p>In <code>sys_open</code>, if the opened inode is a symbolic link and <code>O_NOFOLLOW</code> is not set, keep following links until you reach an inode that is not a link:</p>
+<ul><li>Use <code>readi</code> to read the stored path, then <code>namei</code> to find the next inode.</li><li><code>iunlockput</code> the current inode <i>before</i> <code>namei</code>/<code>ilock</code> of the next one; otherwise a link pointing to itself deadlocks.</li><li>Follow at most 10 links; beyond that treat it as a cycle and return -1.</li><li>After following, if the result is a directory and the open mode is not read-only, return -1 (the earlier check only saw the link itself).</li></ul>`, proj:'A4', day:2, file:'kernel/sysfile.c', title:'sys_open：跟随符号链接',
 task:`<p>在 <code>sys_open</code> 里，如果打开的是符号链接，并且没有设置 <code>O_NOFOLLOW</code>，就要一直跟随到一个不是链接的 inode：</p>
 <ul><li>用 <code>readi</code> 读出链接里存的路径，再用 <code>namei</code> 找下一个 inode</li><li><b>先 <code>iunlockput</code> 当前 inode，再去 <code>namei</code>/<code>ilock</code> 下一个</b>，否则链接指向自己时会死锁</li><li>最多跟 10 层，超过就当作有环，返回 -1</li><li>跟完以后，如果是目录并且不是只读打开，返回 -1（前面的检查只看到了链接本身）</li></ul>`,
-tpl:`  // ...（前面已经得到加了锁的 ip，并且在 begin_op 里）
-  // 可用：readi(ip, 0, (uint64)dst, off, n) 返回读到的字节数
-  //       namei(path) 返回未加锁的 inode，找不到返回 0
-  //       ilock(ip) / iunlockput(ip) / end_op()
+tpl:`// 可用：readi(ip, 0, (uint64)dst, off, n) 返回读到的字节数
+//       namei(path) 返回未加锁的 inode，找不到返回 0
+//       ilock(ip) / iunlockput(ip) / end_op()
+uint64
+sys_open(void)
+{
+  char path[MAXPATH];
+  int fd, omode;
+  struct file *f;
+  struct inode *ip;
+  int n;
+
+  argint(1, &omode);
+  if((n = argstr(0, path, MAXPATH)) < 0)
+    return -1;
+
+  begin_op();
+
+  if(omode & O_CREATE){
+    ip = create(path, T_FILE, 0, 0);
+    if(ip == 0){
+      end_op();
+      return -1;
+    }
+  } else {
+    if((ip = namei(path)) == 0){
+      end_op();
+      return -1;
+    }
+    ilock(ip);
+    if(ip->type == T_DIR && omode != O_RDONLY){
+      iunlockput(ip);
+      end_op();
+      return -1;
+    }
+  }
+
   if (ip->type == T_SYMLINK && (omode & O_NOFOLLOW) == 0) {
     // TODO
   }
 
   if(ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)){
-  // ...
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  if((f = filealloc()) == 0 || (fd = fdalloc(f)) < 0){
+    if(f)
+      fileclose(f);
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  if(ip->type == T_DEVICE){
+    f->type = FD_DEVICE;
+    f->major = ip->major;
+  } else {
+    f->type = FD_INODE;
+    f->off = 0;
+  }
+  f->ip = ip;
+  f->readable = !(omode & O_WRONLY);
+  f->writable = (omode & O_WRONLY) || (omode & O_RDWR);
+
+  if((omode & O_TRUNC) && ip->type == T_FILE){
+    itrunc(ip);
+  }
+
+  iunlock(ip);
+  end_op();
+
+  return fd;
+}
 `,
-ans:`  if (ip->type == T_SYMLINK && (omode & O_NOFOLLOW) == 0) {
+ans:`// 可用：readi(ip, 0, (uint64)dst, off, n) 返回读到的字节数
+//       namei(path) 返回未加锁的 inode，找不到返回 0
+//       ilock(ip) / iunlockput(ip) / end_op()
+uint64
+sys_open(void)
+{
+  char path[MAXPATH];
+  int fd, omode;
+  struct file *f;
+  struct inode *ip;
+  int n;
+
+  argint(1, &omode);
+  if((n = argstr(0, path, MAXPATH)) < 0)
+    return -1;
+
+  begin_op();
+
+  if(omode & O_CREATE){
+    ip = create(path, T_FILE, 0, 0);
+    if(ip == 0){
+      end_op();
+      return -1;
+    }
+  } else {
+    if((ip = namei(path)) == 0){
+      end_op();
+      return -1;
+    }
+    ilock(ip);
+    if(ip->type == T_DIR && omode != O_RDONLY){
+      iunlockput(ip);
+      end_op();
+      return -1;
+    }
+  }
+
+  if (ip->type == T_SYMLINK && (omode & O_NOFOLLOW) == 0) {
     int depth = 0;
     while(ip->type == T_SYMLINK){
       // 超过 10 层当作有环；或者读不出目标路径
@@ -1030,12 +1205,49 @@ ans:`  if (ip->type == T_SYMLINK && (omode & O_NOFOLLOW) == 0) {
       end_op();
       return -1;
     }
-  }`,
+  }
+
+  if(ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)){
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  if((f = filealloc()) == 0 || (fd = fdalloc(f)) < 0){
+    if(f)
+      fileclose(f);
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  if(ip->type == T_DEVICE){
+    f->type = FD_DEVICE;
+    f->major = ip->major;
+  } else {
+    f->type = FD_INODE;
+    f->off = 0;
+  }
+  f->ip = ip;
+  f->readable = !(omode & O_WRONLY);
+  f->writable = (omode & O_WRONLY) || (omode & O_RDWR);
+
+  if((omode & O_TRUNC) && ip->type == T_FILE){
+    itrunc(ip);
+  }
+
+  iunlock(ip);
+  end_op();
+
+  return fd;
+}`,
 hints:['用 while (ip->type == T_SYMLINK) 循环，配一个 depth 计数器。','循环体：readi 读路径到 path → iunlockput(ip) → ip = namei(path) → ilock(ip)。','每个 return -1 之前都要 end_op()；还持有 ip 时要先 iunlockput。','循环结束后补一次目录检查。'],
 pits:['先 <code>namei</code>/<code>ilock</code> 下一个再放当前的：链接指向自己时，同一个 inode 被锁两次，死锁。','忘了 <code>ilock</code> 就读 <code>ip-&gt;type</code>：inode 内容可能还没从磁盘读进来。','没有深度限制：a 指向 b、b 指向 a 时无限循环。'],
 checks:[['has',/while\s*\(\s*ip\s*->\s*type\s*==\s*T_SYMLINK\s*\)/,'用 while (ip->type == T_SYMLINK) 循环跟随'],['has',/readi\s*\(/,'用 readi 读出目标路径'],['has',/namei\s*\(/,'用 namei 找下一个 inode'],['has',/ilock\s*\(\s*ip\s*\)/,'namei 之后 ilock(ip)'],['has',/10/,'限制最多跟随 10 层'],['before',/iunlockput\s*\(\s*ip\s*\)\s*;\s*\n?\s*if\s*\(\s*\(\s*ip\s*=\s*namei|iunlockput/,/namei\s*\(/,'先 iunlockput 当前 inode，再 namei','T_SYMLINK'],['count',/end_op\s*\(\s*\)/g,2,'出错返回前要 end_op()'],['has',/T_DIR/,'跟随结束后重新检查目录']]},
 
-{id:'a4q1', type:'qa', short:'书面：块号计算', proj:'A4', day:2, file:'question1.txt', title:'书面题：逻辑块号落在哪里（块号计算）',
+{id:'a4q1', titleEn:`Written: which addrs entry holds a logical block (block arithmetic)`, taskEn:`<p>The inode has 10 direct pointers, 1 singly-indirect and 2 doubly-indirect pointers; BSIZE = 1024 and a block number is 4 bytes.</p>
+<p>(1) Logical blocks <b>266, 65801, 65802</b> (numbered from 0): which <code>ip-&gt;addrs[i]</code> does each use, and what are the indices inside each level of indirect block? Show your calculation. (2) Without adding inode pointers, why can a file still have up to 131338 data blocks?</p>
+<p>Extra practice: where are <b>9, 10, 265, 300, 131337</b>?</p>`, type:'qa', short:'书面：块号计算', proj:'A4', day:2, file:'question1.txt', title:'书面题：逻辑块号落在哪里（块号计算）',
 task:`<p>inode 有 10 个直接指针、1 个一级间接、2 个双重间接；BSIZE = 1024，块号 4 字节。</p>
 <p>(1) 逻辑块 <b>266、65801、65802</b>（从 0 开始编号）分别用哪个 <code>ip-&gt;addrs[i]</code>？各级间接块里的下标是多少？写出计算过程。(2) 为什么不增加 inode 指针个数，最多也能支持 131338 个数据块？</p>
 <p>加练：<b>9、10、265、300、131337</b> 各在哪里？</p>`,
@@ -1070,7 +1282,11 @@ hints:['先把四段范围写出来：0~9、10~265、266~65801、65802~131337。
 pits:['忘了减掉前面的 10 + 256 = 266。','逻辑块从 0 开始编号：一级间接覆盖 10 ~ 265，不是 10 ~ 266。','65801 还在 addrs[11]，65802 才进入 addrs[12]。'],
 checks:[['kw',['addrs[11]','addrs[ 11 ]'],'266 和 65801 用 addrs[11]'],['kw',['addrs[12]'],'65802 用 addrs[12]'],['kw',['266'],'双重间接从 266 开始'],['kw',['65536','65,536'],'一个双重间接管 65536 块'],['kw',['255'],'65801 的两级下标都是 255'],['kw',['131338','131,338'],'最大 131338 块'],['kw',['34'],'加练：300 的第二级下标是 34']]},
 
-{id:'a4q2', type:'qa', short:'书面：symlink 解析', proj:'A4', day:2, file:'question2.txt', title:'书面题：符号链接的创建和解析',
+{id:'a4q2', titleEn:`Written: creating and resolving symbolic links`, taskEn:`<p>/data/original and /data/other are existing regular files. Run in order:</p>
+<pre><code>symlink("/data/original", "/link1");
+symlink("/link1", "/link2");
+symlink("/data/other", "/link1");</code></pre>
+<p>The first two calls succeed. (1) What does the third call return, and why? (2) Afterwards, which file does <code>open("/link2", O_RDONLY)</code> access? Describe the path resolution. (3) What happens when /link2 is opened with <code>O_RDONLY | O_NOFOLLOW</code>? How does it differ from opening without <code>O_NOFOLLOW</code>, and which inode is opened?</p>`, type:'qa', short:'书面：symlink 解析', proj:'A4', day:2, file:'question2.txt', title:'书面题：符号链接的创建和解析',
 task:`<p>/data/original 和 /data/other 都是已存在的普通文件。按顺序执行：</p>
 <pre><code>symlink("/data/original", "/link1");
 symlink("/link1", "/link2");
@@ -1095,7 +1311,7 @@ hints:['symlink 不会覆盖已经存在的路径。','第三次失败了，所�
 pits:['以为第三次调用会把 /link1 改成指向 /data/other。','以为 O_NOFOLLOW 打开会失败：在这个作业里它会成功，打开的是链接 inode 本身。'],
 checks:[['kw',['-1'],'第三次调用返回 -1'],['kw',['已经存在','已存在','already exists','occupied','被占用'],'原因：/link1 已经存在'],['kw',['/data/original'],'最终打开 /data/original'],['kw',['T_SYMLINK','symlink inode','链接 inode','链接本身'],'O_NOFOLLOW 打开的是链接本身（T_SYMLINK）'],['kw',['fstat'],'提到 fstat 看到的类型']]},
 /* ======================= 课上系统编程 ======================= */
-{id:'lpipe', proj:'课上', day:2, file:'pipe.c', title:'fork + pipe：父进程给子进程发消息',
+{id:'lpipe', titleEn:`fork + pipe: parent sends a message to the child`, taskEn:`<p>The parent sends the string <code>"hello from parent"</code> to the child through a pipe. The child reads it and prints <code>child got: ...</code>; the parent waits for the child to finish, then exits.</p>`, proj:'课上', day:2, file:'pipe.c', title:'fork + pipe：父进程给子进程发消息',
 task:`<p>父进程通过 pipe 把字符串 <code>"hello from parent"</code> 发给子进程，子进程读出来打印 <code>child got: ...</code>，父进程等子进程结束后退出。这题可以在 Mac 上直接用 <code>gcc pipe.c &amp;&amp; ./a.out</code> 运行。</p>`,
 tpl:`#include <stdio.h>
 #include <string.h>
@@ -1135,7 +1351,7 @@ hints:['int fd[2]; pipe(fd); 之后再 fork()，这样父子都有这两个 fd�
 pits:['先 fork 再 pipe：父子各有一个不相通的 pipe。','不关不用的写端：读的一方永远等不到 EOF，卡住。','<code>read</code> 读到的内容没有结尾 <code>\\0</code>，直接 <code>printf("%s")</code> 可能打印出垃圾。'],
 checks:[['has',/pipe\s*\(/,'调用 pipe'],['before',/pipe\s*\(/,/fork\s*\(/,'先 pipe 再 fork'],['has',/==\s*0/,'用 fork() == 0 区分子进程'],['has',/close\s*\(\s*\w+\s*\[\s*1\s*\]\s*\)/,'关闭写端 fd[1]'],['has',/close\s*\(\s*\w+\s*\[\s*0\s*\]\s*\)/,'关闭读端 fd[0]'],['has',/read\s*\(/,'子进程 read'],['has',/write\s*\(/,'父进程 write'],['has',/wait(pid)?\s*\(/,'父进程 wait 子进程']]},
 
-{id:'lpthread', proj:'课上', day:2, file:'sum.c', title:'pthread：多线程求和',
+{id:'lpthread', titleEn:`pthread: parallel sum`, taskEn:`<p>Use <code>T</code> threads to sum <code>a[0..N-1]</code> in parallel: thread <code>i</code> handles <code>[i*N/T, (i+1)*N/T)</code>. Each thread writes its partial sum back into its own argument struct; <code>main</code> waits for all threads with <code>pthread_join</code>, adds the partial sums and prints the result (should be <code>sum = 500500</code>).</p>`, proj:'课上', day:2, file:'sum.c', title:'pthread：多线程求和',
 task:`<p>用 T 个线程并行求 <code>a[0..N-1]</code> 的和：线程 i 负责 <code>[i*N/T, (i+1)*N/T)</code>。每个线程把部分和写回<b>自己那份</b>参数结构体，main 用 <code>pthread_join</code> 等所有线程结束后相加，打印结果（应为 500500）。可以在 Mac 上用 <code>gcc sum.c -lpthread &amp;&amp; ./a.out</code> 运行。</p>`,
 tpl:`#include <pthread.h>
 #include <stdio.h>
@@ -1190,7 +1406,8 @@ hints:['struct arg 里放 lo、hi、sum 三个字段。','worker 第一行：str
 pits:['传 <code>&amp;i</code> 给所有线程：大家拿到的是同一个地址，值还在变。每个线程要有自己的参数。','<code>void*</code> 不能直接 <code>p-&gt;lo</code>，要先强转。','没 join 就读结果：线程可能还没算完。'],
 checks:[['has',/struct\s+arg\s*\{[^}]*\w+[^}]*\}/,'struct arg 里有字段'],['has',/\(\s*struct\s+arg\s*\*\s*\)\s*p/,'worker 里把 void* 强转成 struct arg *'],['has',/pthread_create\s*\(\s*&/,'pthread_create 第一个参数传 pthread_t 的地址'],['has',/&\s*\w+\s*\[\s*i\s*\]\s*\)/,'每个线程传自己那份参数的地址 &args[i]'],['not',/pthread_create\s*\([^;]*,\s*&\s*i\s*\)/,'不能把 &i 传给线程'],['has',/pthread_join\s*\(/,'用 pthread_join 等待'],['before',/pthread_join/,/printf/,'join 之后再打印结果']]},
 /* ======================= P3 ======================= */
-{id:'p3t1', type:'qa', short:'报告：PTE 各个位', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：PTE 各个位，以及特殊页的权限',
+{id:'p3t1', titleEn:`Report: PTE bits and the permissions of special pages`, taskEn:`<p>(1) Explain the meaning of each PTE bit V, R, W, X, U, G, A, D. Who sets A and D, and when?</p>
+<p>(2) Why do these pages have these permissions in pgdump: text page <code>VRXUA</code>; stack guard page <code>VRW</code> (no U); TRAPFRAME <code>VRWAD</code> (no U); TRAMPOLINE <code>VRXA</code> (no U); USYSCALL <code>VRWU</code>?</p>`, type:'qa', short:'报告：PTE 各个位', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：PTE 各个位，以及特殊页的权限',
 task:`<p>(1) 解释 PTE 里 V、R、W、X、U、G、A、D 每一位的含义。A 和 D 是谁设置的、什么时候设置？</p>
 <p>(2) pgdump 里这几页的权限为什么是这样：text 页 <code>VRXUA</code>；stack guard 页 <code>VRW</code>（没有 U）；TRAPFRAME <code>VRWAD</code>（没有 U）；TRAMPOLINE <code>VRXA</code>（没有 U）；USYSCALL <code>VRWU</code>？</p>`,
 tpl:'',
@@ -1216,7 +1433,8 @@ hints:['A/D 不是内核写的，搜一下 start.c 里的 MENVCFG_ADUE。','没�
 pits:['说 A/D 是内核设置的：在这个 xv6 里是硬件（Svadu）自动设置的。','把 guard page 说成"没有映射"：它是映射了的，只是没有 U。'],
 checks:[['kw',['Accessed','访问过','被访问','读、写或取指'],'解释 A = accessed'],['kw',['Dirty','写过','被写'],'解释 D = dirty'],['kw',['硬件','hardware','MMU'],'A/D 由硬件设置'],['kw',['ADUE','Svadu','menvcfg'],'提到 MENVCFG_ADUE / Svadu'],['kw',['uvmclear'],'guard 页的 U 被 uvmclear 清掉'],['kw',['内核态','supervisor','S-mode','kernel mode'],'TRAPFRAME/TRAMPOLINE 只在内核态用'],['kw',['置换','replacement','clock','LRU'],'A 位用于页面置换']]},
 
-{id:'p3t1b', type:'qa', short:'报告：缺页路径和 USYSCALL', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：sbrk 和 sbrklazy、缺页路径、USYSCALL',
+{id:'p3t1b', titleEn:`Report: sbrk vs sbrklazy, the page-fault path, USYSCALL`, taskEn:`<p>(1) In pgdump, some heap pages are <code>pte 0x0</code> while neighbouring pages are mapped. Explain the difference between <code>sbrk</code> and <code>sbrklazy</code>, and give the complete kernel path that turns a <code>pte 0x0</code> page into a mapped page the first time the user touches it.</p>
+<p>(2) 0x3fffffd000 is the USYSCALL page. What is it? Why does <code>ugetpid()</code> not need to trap into the kernel? Which mechanism in real operating systems does it correspond to?</p>`, type:'qa', short:'报告：缺页路径和 USYSCALL', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：sbrk 和 sbrklazy、缺页路径、USYSCALL',
 task:`<p>(1) pgdump 里堆的有些页是 <code>pte 0x0</code>，而旁边的页已经映射。说明 <code>sbrk</code> 和 <code>sbrklazy</code> 的区别，并写出一个 <code>pte 0x0</code> 的页第一次被用户访问时，内核把它变成已映射页的完整路径。</p>
 <p>(2) 0x3fffffd000 是 USYSCALL 页。它是什么？为什么 <code>ugetpid()</code> 不用陷入内核？对应真实操作系统里的什么机制？</p>`,
 tpl:'',
@@ -1245,7 +1463,9 @@ hints:['eager：立刻 uvmalloc；lazy：只改 p->sz。','缺页路径：MMU fa
 pits:['说 page fault 返回后执行下一条指令：要重新执行出错的那条，sepc 不加 4。','把 USYSCALL 和 TRAPFRAME 搞混：TRAPFRAME 没有 U。'],
 checks:[['kw',['uvmalloc'],'sbrk 立刻 uvmalloc'],['kw',['p->sz','sz +='],'sbrklazy 只增加 p->sz'],['kw',['usertrap'],'经过 usertrap'],['kw',['vmfault'],'调用 vmfault 分配'],['kw',['13','15','scause'],'提到 scause 13/15'],['kw',['重新执行','re-execute','retry','再执行'],'返回后重新执行出错的指令'],['kw',['vDSO','vdso','vsyscall'],'USYSCALL 对应 vDSO'],['kw',['ecall','陷入','trap'],'ugetpid 不需要 ecall/陷入']]},
 
-{id:'p3stackguard', proj:'P3', day:3, file:'user/stackguard.c', title:'stackguard：故意触发 guard page 缺页',
+{id:'p3stackguard', titleEn:`stackguard: deliberately fault on the guard page`, taskEn:`<p>Write a user program that touches the guard page below the user stack, causing one store fault and one load fault (in the original layout the guard page is the page just below the page containing <code>sp</code>):</p>
+<ul><li>Trigger each fault in a <code>fork</code>ed child; the parent <code>wait</code>s and prints the child's exit status (-1 when killed).</li><li>Access the page through a <code>volatile</code> pointer so the compiler cannot optimize the access away.</li></ul>
+<p class="note">This one only compiles here (RISC-V gcc with xv6 user flags); running it needs xv6 + QEMU.</p>`, proj:'P3', day:3, file:'user/stackguard.c', title:'stackguard：故意触发 guard page 缺页',
 task:`<p>写一个用户程序，故意访问用户栈下面的 guard page，各触发一次 <b>store</b> 和 <b>load</b> 缺页（原始布局下，guard page 就是 sp 所在页的下一页）：</p>
 <ul><li>每次在一个 fork 出来的子进程里触发，父进程 <code>wait</code> 并打印子进程的退出状态（被杀时是 -1）</li><li>访问用 <code>volatile</code> 指针，防止编译器把访问优化掉</li></ul>`,
 tpl:`#include "kernel/types.h"
@@ -1302,7 +1522,8 @@ hints:['guard page 地址：PGROUNDDOWN(r_sp()) - PGSIZE。','用 volatile char 
 pits:['不用 <code>volatile</code>：读出来没用的值可能被编译器优化掉，根本不会访问内存。','在父进程里直接访问：父进程被杀，第二种访问就测不到了。','<code>wait(status)</code> 漏了 <code>&amp;</code>。','做完 Task 4 之后，访问 guard page 会让栈增长而不是 fault，那时要访问再下面一页。'],
 checks:[['has',/fork\s*\(\s*\)/,'用 fork 在子进程里触发'],['has',/==\s*0/,'区分子进程'],['has',/r_sp\s*\(\s*\)/,'用 r_sp() 取栈指针'],['has',/PGROUNDDOWN/,'用 PGROUNDDOWN 找到栈所在页'],['has',/-\s*PGSIZE/,'减 PGSIZE 得到下一页'],['has',/volatile/,'用 volatile 指针访问'],['has',/wait\s*\(\s*&/,'父进程 wait(&status)'],['count',/run\s*\(\s*"/g,2,'store 和 load 各触发一次']]},
 
-{id:'p3t2', type:'qa', short:'报告：scause 和被杀路径', proj:'P3', day:3, file:'报告 Task 2', title:'报告题：scause、stval、sepc 和进程被杀的路径',
+{id:'p3t2', titleEn:`Report: scause, stval, sepc and how the process is killed`, taskEn:`<p>stackguard output: store gives <code>usertrap(): unexpected scause 0xf ... sepc=0xe0 stval=0x3008</code>; load gives <code>scause 0xd ... sepc=0x22 stval=0x3008</code>.</p>
+<p>(1) Why do the two scause values differ? What do stval and sepc contain? The guard page is mapped, so why does a permission mismatch also count as a page fault? (2) From printing <code>unexpected scause</code> to the process disappearing, which functions run, in order?</p>`, type:'qa', short:'报告：scause 和被杀路径', proj:'P3', day:3, file:'报告 Task 2', title:'报告题：scause、stval、sepc 和进程被杀的路径',
 task:`<p>stackguard 的输出：store 时 <code>usertrap(): unexpected scause 0xf ... sepc=0xe0 stval=0x3008</code>；load 时 <code>scause 0xd ... sepc=0x22 stval=0x3008</code>。</p>
 <p>(1) 两次 scause 为什么不同？stval 和 sepc 里分别是什么？guard page 明明已经映射，为什么权限不对也算 page fault？(2) 从打印 <code>unexpected scause</code> 到进程消失，依次经过哪些函数？</p>`,
 tpl:'',
@@ -1329,7 +1550,8 @@ ans:`(1) store → scause 15（store/AMO page fault）；load → scause 13（lo
 hints:['13 = load，15 = store，12 = 取指。','stval 是数据地址，sepc 是指令地址。','被杀路径关键词：setkilled → kexit → ZOMBIE → 父进程 wait → freeproc。'],
 pits:['把 stval 和 sepc 说反。','说进程"立刻消失"：它先变成 ZOMBIE，要等父进程 wait 回收后才真正释放。'],
 checks:[['kw',['15'],'store 是 scause 15'],['kw',['13'],'load 是 scause 13'],['kw',['stval'],'解释 stval'],['kw',['sepc'],'解释 sepc'],['kw',['U=0','没有 U','no U','PTE_U','权限检查'],'guard 页没有 U，权限检查失败'],['kw',['setkilled','killed'],'setkilled 标记进程'],['kw',['kexit','exit'],'调用 kexit'],['kw',['ZOMBIE','zombie','僵尸'],'进程先变成 ZOMBIE'],['kw',['wait','freeproc'],'父进程 wait / freeproc 回收']]},
-{id:'p3mprotect', proj:'P3', day:3, file:'kernel/sysproc.c', title:'sys_mprotect：修改页权限',
+{id:'p3mprotect', titleEn:`sys_mprotect: change page permissions`, taskEn:`<p><code>int mprotect(void *addr, uint64 len, int prot);</code> where <code>prot</code> is built from <code>PROT_READ 1 | PROT_WRITE 2 | PROT_EXEC 4</code>.</p>
+<ul><li><code>addr</code> must be page-aligned and <code>len &gt; 0</code>; the range is <code>[addr, PGROUNDUP(addr+len))</code> and must lie below <code>p-&gt;sz</code>.</li><li>Check first, then modify: every page must already be mapped as a user page (<code>PTE_V|PTE_U</code>); if any page is not, return -1 and change nothing.</li><li>W^X: a page cannot be both writable and executable; <code>PROT_WRITE</code> implies <code>PROT_READ</code>.</li><li>Keep the other bits (A/D, ...); flush the TLB afterwards.</li></ul>`, proj:'P3', day:3, file:'kernel/sysproc.c', title:'sys_mprotect：修改页权限',
 task:`<p><code>int mprotect(void *addr, uint64 len, int prot);</code>，prot 由 <code>PROT_READ 1 | PROT_WRITE 2 | PROT_EXEC 4</code> 组成。</p>
 <ul><li>addr 页对齐且 len &gt; 0；范围是 <code>[addr, PGROUNDUP(addr+len))</code>，只能是 <code>p-&gt;sz</code> 以下的页</li><li><b>先检查再修改</b>：每一页都必须已映射为用户页（<code>PTE_V|PTE_U</code>），有一页不是就返回 -1，并且<b>什么都不改</b></li><li>W^X：不能同时可写又可执行；PROT_WRITE 隐含 PROT_READ</li><li>保留 A/D 等其他位；改完要刷新 TLB</li></ul>`,
 tpl:`#include "mman.h"
@@ -1392,7 +1614,8 @@ hints:['先取参数：argaddr(0,&addr); argaddr(1,&len); argint(2,&prot);','参
 pits:['<code>*pte &amp; PTE_V | PTE_U != ...</code>：<code>!=</code> 优先级比 <code>&amp;</code> 和 <code>|</code> 都高，必须写成 <code>(*pte &amp; (PTE_V|PTE_U)) != (PTE_V|PTE_U)</code>。','只写一个循环：检查到中间某一页失败时，前面的页已经改了，违反"什么都不改"。','忘了 <code>sfence_vma()</code>：TLB 里还是旧权限，测试会发现写入仍然成功。','<code>argaddr(0, addr)</code> 漏了 <code>&amp;</code>。'],
 checks:[['has',/argaddr\s*\(\s*0\s*,\s*&/,'argaddr(0, &addr)'],['has',/argint\s*\(\s*2\s*,\s*&/,'argint(2, &prot)'],['has',/%\s*PGSIZE|&\s*\(\s*PGSIZE\s*-\s*1\s*\)/,'检查 addr 页对齐'],['has',/len\s*==\s*0|len\s*<=\s*0|!\s*len/,'检查 len > 0'],['has',/PROT_WRITE[^;]*PROT_EXEC|PROT_EXEC[^;]*PROT_WRITE/,'W^X 检查'],['has',/PGROUNDUP\s*\(/,'范围终点用 PGROUNDUP'],['has',/p\s*->\s*sz|myproc\s*\(\s*\)\s*->\s*sz/,'不能超过 p->sz'],['count',/for\s*\(/g,2,'两遍循环：先全部检查，再统一修改'],['has',/walk\s*\(/,'用 walk 找 PTE'],['has',/\(\s*\*\s*pte\s*&\s*\(\s*PTE_V\s*\|\s*PTE_U\s*\)\s*\)\s*!=\s*\(\s*PTE_V\s*\|\s*PTE_U\s*\)|\(\s*\*\s*pte\s*&\s*\(\s*PTE_U\s*\|\s*PTE_V\s*\)\s*\)\s*!=/,'检查写成 (*pte & (PTE_V|PTE_U)) != (PTE_V|PTE_U)，括号齐全'],['has',/&\s*~/,'用 & ~ 清掉旧的 R/W/X'],['has',/sfence_vma\s*\(\s*\)/,'修改后 sfence_vma() 刷新 TLB']]},
 
-{id:'p3vmfault', proj:'P3', day:3, file:'kernel/vm.c', title:'vmfault：缺页时分配（含栈自动增长）',
+{id:'p3vmfault', titleEn:`vmfault: allocate on page fault (with stack growth)`, taskEn:`<p><code>vmfault</code> runs when the user touches a page that is not mapped yet. The stack window is <code>[STACK_LIMIT, STACK_TOP)</code> and the stack grows down from <code>STACK_TOP</code>:</p>
+<ul><li>Inside the stack window: only the page right below the current stack bottom (the page above it is mapped) may be allocated; the top page itself or an access that skips a page returns 0.</li><li>Outside the stack window: <code>va &gt;= psz</code> returns 0 (lazy heap allocation is only allowed below <code>psz</code>).</li><li>When allowed: allocate one physical page, zero it, map it user read/write; if mapping fails, free the page.</li><li>Return the physical address on success and 0 on failure.</li></ul>`, proj:'P3', day:3, file:'kernel/vm.c', title:'vmfault：缺页时分配（含栈自动增长）',
 task:`<p>用户访问一个还没映射的页时会进到 <code>vmfault</code>。栈窗口是 <code>[STACK_LIMIT, STACK_TOP)</code>，栈从 STACK_TOP 往下长：</p>
 <ul><li>在栈窗口里：只有<b>当前栈底正下方那一页</b>（它上面一页已经映射）才允许分配；栈顶以上、跳过一页的访问都返回 0</li><li>不在栈窗口里：<code>va &gt;= psz</code> 就返回 0（堆的懒分配只允许 psz 以下）</li><li>允许时：分配一页物理内存，<b>清零</b>，映射为用户可读写；映射失败要释放</li><li>成功返回物理地址，失败返回 0</li></ul>`,
 tpl:`// 可用：ismapped(pagetable, va)  kalloc()  kfree(pa)  memset(p, 0, n)
@@ -1441,7 +1664,8 @@ hints:['第一个 if：va 在 [STACK_LIMIT, STACK_TOP) 里，再看 ismapped(pag
 pits:['<code>kalloc()</code> 返回 <code>void*</code>，存到 <code>uint64</code> 要强转；传给 <code>memset</code>/<code>kfree</code> 时再转回 <code>(void*)</code>。','忘了 <code>memset</code> 清零：新进程能读到之前进程的数据。','权限漏了 <code>PTE_U</code>：用户态访问还是会 fault，陷入死循环。','mappages 失败忘了 <code>kfree</code>。'],
 checks:[['has',/STACK_LIMIT/,'用 STACK_LIMIT 判断栈窗口下界'],['has',/STACK_TOP/,'用 STACK_TOP 判断栈窗口上界'],['has',/ismapped\s*\(\s*pagetable\s*,\s*va\s*\+\s*PGSIZE\s*\)/,'检查上面一页 ismapped(pagetable, va + PGSIZE)'],['has',/va\s*>=\s*psz/,'栈窗口外 va >= psz 返回 0'],['has',/kalloc\s*\(\s*\)/,'kalloc 分配物理页'],['has',/memset\s*\(/,'memset 清零'],['has',/mappages\s*\(/,'mappages 建立映射'],['has',/PTE_U/,'权限带 PTE_U'],['has',/kfree\s*\(/,'mappages 失败时 kfree']]},
 
-{id:'p3uvmcopy', proj:'P3', day:3, file:'kernel/vm.c', title:'uvmcopy：fork 时把栈也拷过去',
+{id:'p3uvmcopy', titleEn:`uvmcopy: copy the stack on fork too`, taskEn:`<p>The stack moved to <code>[STACK_LIMIT, STACK_TOP)</code> and <code>p-&gt;sz</code> no longer includes it, so the old <code>uvmcopy</code>, which copies only <code>[0, sz)</code>, misses the stack. Rewrite it:</p>
+<ul><li>Write a helper <code>uvmcopyrange(old, new, start, end)</code> that copies every mapped page in the range (allocate a new physical page, copy the contents, map it with the same permissions).</li><li><code>uvmcopy</code> copies <code>[0, sz)</code> and the whole stack window; if any step fails, unmap and free everything already mapped in <code>new</code> and return -1.</li></ul>`, proj:'P3', day:3, file:'kernel/vm.c', title:'uvmcopy：fork 时把栈也拷过去',
 task:`<p>栈挪到了 <code>[STACK_LIMIT, STACK_TOP)</code>，<code>p-&gt;sz</code> 不再包含栈，所以原来只拷 <code>[0, sz)</code> 的 <code>uvmcopy</code> 会漏掉栈。改写它：</p><ul><li>写一个辅助函数 <code>uvmcopyrange(old, new, start, end)</code>，把这一段里<b>已映射</b>的页逐页复制（新分配物理页、拷内容、用相同权限映射）</li><li><code>uvmcopy</code> 拷 <code>[0, sz)</code> 和整个栈窗口；任何一步失败，把 new 里已经映射的都释放掉，返回 -1</li></ul>`,
 tpl:`// 可用：walk(pt, va, 0)  PTE_V  PTE2PA(pte)  PTE_FLAGS(pte)
 //       kalloc()  kfree(p)  memmove(dst, src, n)
@@ -1500,13 +1724,16 @@ hints:['uvmcopyrange 就是原来 uvmcopy 的循环，把起点和终点换成�
 pits:['<code>memmove(mem, pa, PGSIZE)</code> 里 pa 是 <code>uint64</code>，要写 <code>(char *)pa</code>；mappages 的物理地址参数则要 <code>(uint64)mem</code>。','只拷了 <code>[0, sz)</code>：子进程一用栈就崩。','失败清理时 <code>uvmunmap</code> 最后一个参数写 0，物理页泄漏。'],
 checks:[['has',/walk\s*\(\s*old/,'walk(old, i, 0) 找父进程的 PTE'],['has',/PTE_V/,'跳过没映射的页'],['has',/PTE2PA/,'PTE2PA 取物理地址'],['has',/PTE_FLAGS/,'PTE_FLAGS 取权限'],['has',/kalloc\s*\(\s*\)/,'kalloc 新页'],['has',/memmove\s*\(/,'memmove 拷贝内容'],['has',/\(\s*char\s*\*\s*\)\s*pa/,'pa 强转成 (char *)pa'],['has',/mappages\s*\(\s*new/,'mappages 到 new'],['has',/STACK_LIMIT\s*,\s*STACK_TOP/,'拷贝栈窗口 [STACK_LIMIT, STACK_TOP)'],['has',/uvmunmap\s*\(/,'失败时 uvmunmap 清理']]},
 
-{id:'p3exec', proj:'P3', day:3, file:'kernel/exec.c', title:'exec：把栈放到固定的栈窗口顶部',
+{id:'p3exec', titleEn:`exec: put the stack at the top of the fixed stack window`, taskEn:`<p>The original exec allocates USERSTACK+1 pages after the program image and uses <code>uvmclear</code> on the lowest one as the guard. Change it:</p>
+<ul><li>Map only the top page of the stack window, <code>[STACK_TOP - PGSIZE, STACK_TOP)</code>; <code>sp</code> starts at <code>STACK_TOP</code> and <code>stackbase</code> is <code>STACK_LIMIT</code>; <code>sz</code> (that is, <code>p-&gt;sz</code>) no longer includes the stack.</li><li>Write <code>stackgrow(pagetable, va)</code>: from the top of the stack downward, map every page that is not mapped yet, down to the page containing <code>va</code> (each page through <code>vmfault</code>, growing one page at a time by the guard-page rule); <code>va &lt; STACK_LIMIT</code> returns -1.</li><li>Call <code>stackgrow</code> before every <code>copyout</code> so the destination is mapped.</li></ul>
+<p class="note">The part of <code>kexec()</code> after the program segments are loaded is pulled out into <code>exec_stack()</code> so it can be tested.</p>`, proj:'P3', day:3, file:'kernel/exec.c', title:'exec：把栈放到固定的栈窗口顶部',
 task:`<p>原来 exec 在程序映像后面分配 USERSTACK+1 页，最低一页用 <code>uvmclear</code> 当 guard。改成：</p>
 <ul><li>只映射栈窗口最上面一页 <code>[STACK_TOP - PGSIZE, STACK_TOP)</code>；<code>sp</code> 从 <code>STACK_TOP</code> 开始，<code>stackbase</code> 是 <code>STACK_LIMIT</code>；<code>sz</code>（也就是 p-&gt;sz）不再包含栈</li><li>写 <code>stackgrow(pagetable, va)</code>：从栈顶往下，把一直到 va 所在页为止还没映射的页都映射上（每一页都通过 <code>vmfault</code>，按 guard page 规则一页一页往下长）；<code>va &lt; STACK_LIMIT</code> 返回 -1</li><li>每次 <code>copyout</code> 之前调用 <code>stackgrow</code>，保证要写的位置已经映射</li></ul>`,
 tpl:`// 可用：uvmalloc(pt, oldsz, newsz, xperm)  成功返回 newsz，失败返回 0
 //       ismapped(pt, va)
 //       vmfault(pt, psz, va, read)           成功返回物理地址，失败返回 0
-//       STACK_TOP  STACK_LIMIT  PGSIZE  PGROUNDDOWN(x)
+//       copyout(pt, psz, dstva, src, len)    目标页没映射就返回 -1
+//       STACK_TOP  STACK_LIMIT  PGSIZE  PGROUNDDOWN(x)  PGROUNDUP(x)
 
 static int
 stackgrow(pagetable_t pagetable, uint64 va)
@@ -1514,16 +1741,24 @@ stackgrow(pagetable_t pagetable, uint64 va)
   // TODO
 }
 
-  // ......kexec() 里，程序段已经装好，sz 是映像末尾......
+// kexec() 里程序段装好之后的那一段，单独拿出来方便测试。
+// 成功返回 argc，并通过 *spp 返回最终的 sp；失败返回 -1。
+int
+exec_stack(pagetable_t pagetable, uint64 sz, char **argv, uint64 *spp)
+{
+  uint64 argc, sp, ustack[MAXARG], stackbase;
+
   sz = PGROUNDUP(sz);
   // TODO: 只映射栈窗口最上面一页，设置 sp 和 stackbase
 
-  for (argc = 0; argv[argc]; argc++) {
+  for(argc = 0; argv[argc]; argc++) {
+    if(argc >= MAXARG)
+      goto bad;
     sp -= strlen(argv[argc]) + 1;
     sp -= sp % 16;
-    if (sp < stackbase)            // TODO: 还要保证 sp 所在页已经映射
+    if(sp < stackbase)             // TODO: 还要保证 sp 所在页已经映射
       goto bad;
-    if (copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
+    if(copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
       goto bad;
     ustack[argc] = sp;
   }
@@ -1531,12 +1766,25 @@ stackgrow(pagetable_t pagetable, uint64 va)
 
   sp -= (argc + 1) * sizeof(uint64);
   sp -= sp % 16;
-  if (sp < stackbase)              // TODO: 同上
+  if(sp < stackbase)               // TODO: 同上
     goto bad;
-  if (copyout(pagetable, sz, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) < 0)
+  if(copyout(pagetable, sz, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) < 0)
     goto bad;
+
+  *spp = sp;
+  return argc;
+
+ bad:
+  return -1;
+}
 `,
-ans:`static int
+ans:`// 可用：uvmalloc(pt, oldsz, newsz, xperm)  成功返回 newsz，失败返回 0
+//       ismapped(pt, va)
+//       vmfault(pt, psz, va, read)           成功返回物理地址，失败返回 0
+//       copyout(pt, psz, dstva, src, len)    目标页没映射就返回 -1
+//       STACK_TOP  STACK_LIMIT  PGSIZE  PGROUNDDOWN(x)  PGROUNDUP(x)
+
+static int
 stackgrow(pagetable_t pagetable, uint64 va)
 {
   uint64 a;
@@ -1551,6 +1799,13 @@ stackgrow(pagetable_t pagetable, uint64 va)
   return 0;
 }
 
+// kexec() 里程序段装好之后的那一段，单独拿出来方便测试。
+// 成功返回 argc，并通过 *spp 返回最终的 sp；失败返回 -1。
+int
+exec_stack(pagetable_t pagetable, uint64 sz, char **argv, uint64 *spp)
+{
+  uint64 argc, sp, ustack[MAXARG], stackbase;
+
   sz = PGROUNDUP(sz);                     // 堆从映像后面开始；p->sz 不再包含栈
 
   // 只映射栈窗口最上面一页，下面的页按需增长
@@ -1559,12 +1814,14 @@ stackgrow(pagetable_t pagetable, uint64 va)
   sp = STACK_TOP;
   stackbase = STACK_LIMIT;
 
-  for (argc = 0; argv[argc]; argc++) {
+  for(argc = 0; argv[argc]; argc++) {
+    if(argc >= MAXARG)
+      goto bad;
     sp -= strlen(argv[argc]) + 1;
     sp -= sp % 16;
-    if (sp < stackbase || stackgrow(pagetable, sp) < 0)   // || 短路：越界就不再 grow
+    if(sp < stackbase || stackgrow(pagetable, sp) < 0)   // || 短路：越界就不再 grow
       goto bad;
-    if (copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
+    if(copyout(pagetable, sz, sp, argv[argc], strlen(argv[argc]) + 1) < 0)
       goto bad;
     ustack[argc] = sp;
   }
@@ -1572,15 +1829,23 @@ stackgrow(pagetable_t pagetable, uint64 va)
 
   sp -= (argc + 1) * sizeof(uint64);
   sp -= sp % 16;
-  if (sp < stackbase || stackgrow(pagetable, sp) < 0)
+  if(sp < stackbase || stackgrow(pagetable, sp) < 0)
     goto bad;
-  if (copyout(pagetable, sz, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) < 0)
-    goto bad;`,
+  if(copyout(pagetable, sz, sp, (char *)ustack, (argc + 1) * sizeof(uint64)) < 0)
+    goto bad;
+
+  *spp = sp;
+  return argc;
+
+ bad:
+  return -1;
+}`,
 hints:['栈顶一页：uvmalloc(pagetable, STACK_TOP - PGSIZE, STACK_TOP, PTE_W)。','sp = STACK_TOP; stackbase = STACK_LIMIT; 不要再 uvmclear。','stackgrow 的循环：a 从 STACK_TOP - PGSIZE 开始往下，直到 PGROUNDDOWN(va)。','为什么要从上往下：copyout 是从低地址往高地址写的，一个参数如果跨两页，下面那页的上面一页必须先映射好。'],
 pits:['uvmalloc 的 oldsz 和 newsz 写反。','stackgrow 从下往上分配：vmfault 只允许"上面一页已映射"的页，从下往上会全部被拒绝。','循环变量 a 是 uint64，<code>a &gt;= PGROUNDDOWN(va)</code> 在 va 很小时可能下溢，所以先判断 va &lt; STACK_LIMIT。'],
 checks:[['has',/va\s*<\s*STACK_LIMIT/,'stackgrow 先检查 va < STACK_LIMIT'],['has',/STACK_TOP\s*-\s*PGSIZE/,'从 STACK_TOP - PGSIZE 开始'],['has',/PGROUNDDOWN\s*\(\s*va\s*\)/,'一直到 PGROUNDDOWN(va)'],['has',/ismapped\s*\(/,'已经映射的页跳过'],['has',/vmfault\s*\(/,'用 vmfault 按 guard page 规则分配'],['has',/uvmalloc\s*\(\s*pagetable\s*,\s*STACK_TOP\s*-\s*PGSIZE\s*,\s*STACK_TOP/,'uvmalloc 映射栈顶一页'],['has',/sp\s*=\s*STACK_TOP/,'sp = STACK_TOP'],['has',/stackbase\s*=\s*STACK_LIMIT/,'stackbase = STACK_LIMIT'],['count',/stackgrow\s*\(/g,3,'两次 copyout 之前都调用 stackgrow'],['not',/uvmclear/,'新布局不再需要 uvmclear']]},
 
-{id:'p3misc', proj:'P3', day:3, file:'kernel/proc.c、sysproc.c、syscall.c', title:'栈窗口的四处配套修改',
+{id:'p3misc', titleEn:`The four other changes for the stack window`, taskEn:`<p>After moving the stack to <code>[STACK_LIMIT, STACK_TOP)</code>, four more places must change:</p>
+<ul><li><code>proc_freepagetable</code>: also free the pages in the stack window when freeing the page table (missing pages are skipped).</li><li><code>growproc</code>: the heap must not grow into the stack window; change the limit from <code>UTOP</code> to <code>STACK_LIMIT</code> (growing exactly to <code>STACK_LIMIT</code> must succeed).</li><li><code>sys_sbrk</code> lazy branch: change the limit the same way.</li><li><code>fetchaddr</code>: it used to accept only <code>[0, p-&gt;sz)</code>; the stack is no longer in that range, so addresses in the stack window must be accepted too (whether they are actually accessible is left to <code>copyin</code>).</li></ul>`, proj:'P3', day:3, file:'kernel/proc.c、sysproc.c、syscall.c', title:'栈窗口的四处配套修改',
 task:`<p>栈挪到 <code>[STACK_LIMIT, STACK_TOP)</code> 以后，还有四个地方要改：</p>
 <ol><li><code>proc_freepagetable</code>：释放页表时把栈窗口里的页也释放（缺的页会被跳过）</li><li><code>growproc</code>：堆不能长进栈窗口，上限从 UTOP 改成 STACK_LIMIT（正好长到 STACK_LIMIT 要成功）</li><li><code>sys_sbrk</code> 懒分配分支：同样改上限</li><li><code>fetchaddr</code>：原来只接受 <code>[0, p-&gt;sz)</code>，现在栈不在里面了，栈窗口里的地址也要接受（具体能不能访问交给 copyin 去判断）</li></ol>`,
 tpl:`// 1) kernel/proc.c
@@ -1594,55 +1859,139 @@ proc_freepagetable(pagetable_t pagetable, uint64 sz)
   uvmfree(pagetable, sz);
 }
 
-// 2) kernel/proc.c growproc() 里
-  if (n > 0) {
-    if (sz + n > UTOP) {
+// 2) kernel/proc.c
+int
+growproc(int n)
+{
+  uint64 sz;
+  struct proc *p = myproc();
+
+  sz = p->sz;
+  if(n > 0){
+    if(sz + n > UTOP) {
       return -1;
     }
-
-// 3) kernel/sysproc.c sys_sbrk() 的懒分配分支
-    if (addr + n < addr)
+    if((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0) {
       return -1;
-    if (addr + n > UTOP)
+    }
+  } else if(n < 0){
+    sz = uvmdealloc(p->pagetable, sz, sz + n);
+  }
+  p->sz = sz;
+  return 0;
+}
+
+// 3) kernel/sysproc.c
+uint64
+sys_sbrk(void)
+{
+  uint64 addr;
+  int t;
+  int n;
+
+  argint(0, &n);
+  argint(1, &t);
+  addr = myproc()->sz;
+
+  if(t == SBRK_EAGER || n < 0) {
+    if(growproc(n) < 0) {
+      return -1;
+    }
+  } else {
+    // 懒分配：只加 sz，真正用到时由 vmfault 分配
+    if(addr + n < addr)
+      return -1;
+    if(addr + n > UTOP)
       return -1;
     myproc()->sz += n;
+  }
+  return addr;
+}
 
 // 4) kernel/syscall.c
 int
 fetchaddr(uint64 addr, uint64 *ip)
 {
   struct proc *p = myproc();
-  if (addr >= p->sz ||
-      addr + sizeof(uint64) > p->sz)
+  if(addr >= p->sz || addr + sizeof(uint64) > p->sz)
     return -1;
-  if (copyin(p->pagetable, p->sz, (char *)ip, addr, sizeof(*ip)) != 0)
+  if(copyin(p->pagetable, p->sz, (char *)ip, addr, sizeof(*ip)) != 0)
     return -1;
   return 0;
 }
 `,
-ans:`// 1) 栈窗口共 MAX_STACK_PAGES 页；最后一个参数 1 = 同时释放物理页
+ans:`// 1) kernel/proc.c
+void
+proc_freepagetable(pagetable_t pagetable, uint64 sz)
+{
+  uvmunmap(pagetable, USYSCALL, 1, 0);
+  uvmunmap(pagetable, TRAMPOLINE, 1, 0);
+  uvmunmap(pagetable, TRAPFRAME, 1, 0);
+  // 栈窗口共 MAX_STACK_PAGES 页；没映射的页 uvmunmap 会跳过；最后的 1 = 同时释放物理页
   uvmunmap(pagetable, STACK_LIMIT, MAX_STACK_PAGES, 1);
+  uvmfree(pagetable, sz);
+}
 
-// 2) growproc：> 而不是 >=，所以正好长到 STACK_LIMIT 是允许的
-    if (sz + n > STACK_LIMIT) {
+// 2) kernel/proc.c
+int
+growproc(int n)
+{
+  uint64 sz;
+  struct proc *p = myproc();
+
+  sz = p->sz;
+  if(n > 0){
+    if(sz + n > STACK_LIMIT) {           // > 而不是 >=：正好长到 STACK_LIMIT 是允许的
       return -1;
     }
-
-// 3) sys_sbrk 懒分配
-    if (addr + n > STACK_LIMIT)
+    if((sz = uvmalloc(p->pagetable, sz, sz + n, PTE_W)) == 0) {
       return -1;
+    }
+  } else if(n < 0){
+    sz = uvmdealloc(p->pagetable, sz, sz + n);
+  }
+  p->sz = sz;
+  return 0;
+}
 
-// 4) fetchaddr：堆里或栈窗口里都算合法
+// 3) kernel/sysproc.c
+uint64
+sys_sbrk(void)
+{
+  uint64 addr;
+  int t;
+  int n;
+
+  argint(0, &n);
+  argint(1, &t);
+  addr = myproc()->sz;
+
+  if(t == SBRK_EAGER || n < 0) {
+    if(growproc(n) < 0) {
+      return -1;
+    }
+  } else {
+    // 懒分配：只加 sz，真正用到时由 vmfault 分配
+    if(addr + n < addr)
+      return -1;
+    if(addr + n > STACK_LIMIT)           // 堆不能长进栈窗口
+      return -1;
+    myproc()->sz += n;
+  }
+  return addr;
+}
+
+// 4) kernel/syscall.c
 int
 fetchaddr(uint64 addr, uint64 *ip)
 {
   struct proc *p = myproc();
   int inheap = addr < p->sz && addr + sizeof(uint64) <= p->sz;
   int instack = addr >= STACK_LIMIT && addr + sizeof(uint64) <= STACK_TOP;
-  if (!inheap && !instack)
+  if(!inheap && !instack)                // 堆里或栈窗口里都算合法
     return -1;
   // 页有没有映射、能不能长，交给 copyin → vmfault 判断
-  if (copyin(p->pagetable, p->sz, (char *)ip, addr, sizeof(*ip)) != 0)
+  if(copyin(p->pagetable, p->sz, (char *)ip, addr, sizeof(*ip)) != 0)
     return -1;
   return 0;
 }`,
@@ -1650,7 +1999,8 @@ hints:['proc_freepagetable 加一行 uvmunmap(pagetable, STACK_LIMIT, MAX_STACK_
 pits:['忘了释放栈窗口：进程退出后物理页泄漏，freewalk 还会因为留下的叶子 panic。','fetchaddr 没改：栈上的 argv 数组（局部变量）传给 exec 会失败。这是报告里提到的真实 bug。','上限写成 <code>&gt;=</code>：正好长到 STACK_LIMIT 本该成功，却被拒绝。'],
 checks:[['has',/uvmunmap\s*\(\s*pagetable\s*,\s*STACK_LIMIT\s*,\s*MAX_STACK_PAGES\s*,\s*1\s*\)/,'uvmunmap(pagetable, STACK_LIMIT, MAX_STACK_PAGES, 1)'],['has',/sz\s*\+\s*n\s*>\s*STACK_LIMIT/,'growproc 上限改成 STACK_LIMIT'],['has',/addr\s*\+\s*n\s*>\s*STACK_LIMIT/,'sbrk 懒分配上限改成 STACK_LIMIT'],['has',/addr\s*>=\s*STACK_LIMIT/,'fetchaddr 接受栈窗口里的地址'],['has',/STACK_TOP/,'栈窗口上界 STACK_TOP'],['not',/UTOP/,'不再用 UTOP 当堆的上限']]},
 
-{id:'p3t4', type:'qa', short:'报告：ASLR 和设计选择', proj:'P3', day:3, file:'报告 Task 3/4', title:'报告题：同一个栈地址为什么不冲突、ASLR、设计选择',
+{id:'p3t4', titleEn:`Report: why the same stack address does not clash, ASLR, design choices`, taskEn:`<p>(1) Every process has its stack at the same virtual address; why do they not interfere? Why do real systems still randomize the stack address (ASLR)? What would ASLR cost in xv6?</p>
+<p>(2) Design: why does mprotect need two loops, and why <code>sfence.vma</code> at the end? Would you record the "current stack bottom" in a field of struct proc, or derive it from the page table? Say which you choose and why.</p>`, type:'qa', short:'报告：ASLR 和设计选择', proj:'P3', day:3, file:'报告 Task 3/4', title:'报告题：同一个栈地址为什么不冲突、ASLR、设计选择',
 task:`<p>(1) 所有进程的栈都在同一个虚拟地址，为什么互不干扰？真实系统为什么还要随机化栈地址（ASLR）？在 xv6 里做 ASLR 要付出什么代价？</p>
 <p>(2) 设计题：mprotect 为什么要两遍循环、最后为什么要 sfence.vma？"当前栈底"记在 struct proc 的字段里，还是从页表推出来？说说你选哪种、理由是什么。</p>`,
 tpl:'',
@@ -1713,6 +2063,8 @@ function load(d) {
   if (d && typeof d === 'object') S = Object.assign(S, d);
   else { try { const t = localStorage.getItem(KEY); if (t) S = Object.assign(S, JSON.parse(t)); } catch (e) {} }
   if (!(S.cur >= 0 && S.cur < EX.length)) S.cur = 0;
+  const MIG = {a4open: 'sys_open(void)', p3exec: 'exec_stack', p3misc: 'growproc(int n)'};
+  for (const k in MIG) if (S.code[k] != null && !S.code[k].includes(MIG[k])) { S.oldCode = S.oldCode || {}; S.oldCode[k] = S.code[k]; delete S.code[k]; }
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
@@ -1747,19 +2099,295 @@ function setVal(v) {
   if (qa) { $('qa').value = v; return; }
   if (cm) { cm.setValue(v); cm.clearHistory(); setTimeout(() => cm.refresh(), 0); } else $('ed').value = v;
 }
+/* ---------- real compile (godbolt.org) ---------- */
+const HJ = JSON.parse($('harness').textContent);
+const PAGES_URL = 'https://curtistis.github.io/os-xv6-practice/';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function expand(s) {
+  for (let i = 0; i < 4; i++) s = s.replace(/\/\*@(\w+)\*\//g, (_, k) => HJ.blocks[k]);
+  return s;
+}
+function neutral(code) {
+  return code.replace(/^([ \t]*)#[ \t]*include[ \t]*"([^"]+)"/gm, '$1// #include "$2"  (provided by the test environment)');
+}
+function assemble(id, code) {
+  const m = HJ.ex[id];
+  let s = '';
+  if (m.pre) s += expand(m.pre) + '\n';
+  s += '#line 1 "' + m.file + '"\n' + neutral(code) + '\n';
+  if (m.post) s += '#line 1 "' + m.test + '"\n' + expand(m.post) + '\n';
+  return s;
+}
+function cmdLine(m) {
+  if (m.mode === 'compile') return 'riscv64-unknown-elf-gcc ' + m.flags + ' -c ' + m.file;
+  if (m.test) return 'gcc ' + m.flags + ' -o test ' + m.file + ' ' + m.test + ' && ./test';
+  const exe = m.file.replace(/\.c$/, '');
+  return 'gcc ' + m.flags + ' -o ' + exe + ' ' + m.file + ' && ./' + exe;
+}
+/* gcc 报错 → 中文解释 */
+const ZH = [
+  [/invalid type argument of '->'/, '"->" 左边必须是指针。左边是结构体本身（比如 entry[i]、args[i]）时用 "."。'],
+  [/is a pointer; did you mean to use '->'/, '左边是指针，访问成员要用 "->"，不是 "."。'],
+  [/request for member '(\w+)' in something not a structure or union/, '对不是结构体的东西取成员：多半是该用 "->" 的地方用了 "."，或者变量类型/名字写错了。'],
+  [/has no member named '(\w+)'/, '结构体里没有这个字段：检查拼写；或者漏写了实例，比如 sum 应该写成 ar->sum / rw->readers。'],
+  [/expected (',' or )?';' before|expected ';', ',' or/, '漏了分号。报错位置常常在下一行，往上一行找。'],
+  [/continue statement not within a loop|break statement not within/, 'continue / break 不在循环里：多半是上面的 for/while 因为语法错误（比如漏分号、括号不配对）没被识别。先改第一个错误。'],
+  [/expected ';'/, '漏了分号（或者上一条语句没写完）。'],
+  [/expected declaration or statement at end of input/, '文件结尾了还在等 "}"：大括号没配对，少了一个 "}"。'],
+  [/expected expression before/, '这里缺一个表达式：常见原因是宏定义成了空的（比如 #define NDIRECT 后面没写值）、多写了逗号或括号。'],
+  [/expected identifier or '\('/, '语法错位：多半是上面某处括号/大括号不配对，或者在函数外面写了语句。'],
+  [/expected '\)' before/, '括号不配对，或者参数之间漏了逗号。'],
+  [/expected '\}' before/, '大括号不配对。'],
+  [/'else' without a previous 'if'/, 'else 前面的 if 断掉了：if (...) 后面多了分号，或者大括号不配对。'],
+  [/implicit declaration of function '(\w+)'/, '这个函数没有声明：名字拼错了，或者漏了 #include / 函数原型。'],
+  [/'(\w+)' undeclared/, '这个名字没定义：拼写错误、变量没声明、作用域外（比如循环里声明的变量在外面用），或者漏写了宏/头文件。'],
+  [/unknown type name '(\w+)'/, '不认识的类型名：拼写错误、漏了 #include，或者结构体要写成 struct xxx。'],
+  [/control reaches end of non-void function|no return statement in function returning non-void/, '函数有返回值，但有一条路径走到结尾没有 return。xv6 用 -Werror，这个 warning 也算 error。'],
+  [/unused variable '(\w+)'/, '声明了但没用的变量。-Werror 下这也是 error：用上它，或者删掉。'],
+  [/set but not used/, '变量赋了值但从没被读：-Werror 下是 error。'],
+  [/defined but not used/, 'static 函数写了但没被调用：-Werror 下是 error。把调用它的代码也写上。'],
+  [/may be used uninitialized|is used uninitialized/, '变量可能没初始化就被使用了：给它赋初值，或者检查是不是漏写了某个分支。'],
+  [/makes pointer from integer without a cast/, '把整数当成指针用了：需要强制类型转换，比如 (char *)pa、(void *)mem；或者忘了写 &。'],
+  [/makes integer from pointer without a cast/, '把指针当成整数用了：需要强制转换，比如 (uint64)mem；或者多写/少写了 *。'],
+  [/incompatible pointer type/, '指针类型不匹配：检查 & 和 * 是否写对、要不要强转（比如 (uint *)bp->data、(struct arg *)p）。'],
+  [/incompatible type for argument|incompatible types when/, '类型不匹配：传了结构体本身却需要指针（要加 &），或者反过来。'],
+  [/passing argument (\d+) of '(\w+)'/, '第 N 个参数类型不对：常见是漏了 &（比如 sem_wait(&q->empty)），或者需要强转。'],
+  [/too few arguments to function/, '参数个数少了：对照函数原型。'],
+  [/too many arguments to function/, '参数个数多了：对照函数原型。'],
+  [/suggest parentheses around/, '运算符优先级容易出错：& | 的优先级比 == != 低，位运算两边加括号，比如 (*pte & PTE_V) != 0。'],
+  [/suggest explicit braces/, 'if/else 嵌套有歧义：加上大括号。'],
+  [/comparison between pointer and integer/, '指针和整数比较：多半是漏了 * 解引用，或者该和 0 / NULL 比较。'],
+  [/invalid operands to binary/, '运算符两边类型不对：比如拿结构体去做算术或比较，检查是不是该访问它的某个成员。'],
+  [/subscripted value is neither array nor pointer/, '对不是数组/指针的东西用了 [ ]：检查变量类型，或者漏了强转（如 (uint *)bp->data）。'],
+  [/lvalue required/, '赋值号左边不能被赋值：检查是不是把 == 写成 =，或者对表达式/宏赋值了。'],
+  [/assignment to expression with array type/, '数组不能直接赋值：逐个元素复制，或者用 memmove/strcpy。'],
+  [/redefinition of|redeclaration of|conflicting types for/, '重复定义或声明不一致：同一个名字定义了两次，或者函数的定义和原型类型不同。'],
+  [/invalid use of undefined type|dereferencing pointer to incomplete type|has incomplete type|storage size of .* isn't known/, '结构体类型还没定义完整：检查 struct 名字拼写、是否漏了头文件、字段是否写在 typedef 里。'],
+  [/'noreturn' function does return/, '标了 noreturn 的函数（如 exit、panic）后面还能走到：检查控制流。'],
+  [/format '%(\w+)' expects/, 'printf 的格式符和参数类型不一致：int 用 %d，long 用 %ld，uint64 用 %lu 或 %p。'],
+  [/statement with no effect|value computed is not used/, '这条语句没有效果：比如把 = 写成了 ==，或者调用函数时漏了括号。'],
+  [/array subscript .* is (above|outside) array bounds/, '数组下标越界：检查下标的范围，比如 addrs 一共只有 NDIRECT+3 项。'],
+  [/excess elements in .* initializer/, '初始化的元素比数组/结构体的成员多：检查大括号里的个数。'],
+  [/division by zero/, '除以 0。'],
+  [/undefined reference to/, '链接错误：调用的函数没有实现，或者名字拼错了。'],
+  [/all warnings being treated as errors/, '因为编译选项里有 -Werror，上面所有 warning 都被当作 error：必须全部改掉才能编译通过。'],
+  [/missing terminating/, '字符串或字符少了结尾的引号。'],
+  [/stray .* in program/, '代码里混进了非法字符（常见是中文标点，比如中文分号、中文括号或全角空格）。'],
+];
+function explain(msg) { for (const [re, t] of ZH) if (re.test(msg)) return t; return null; }
+
+let marks = [];
+function clearMarks() {
+  if (!cm) return;
+  marks.forEach(m => m.clear()); marks = [];
+  cm.clearGutter('diag');
+}
+function markDiag(line, col, sev, msg) {
+  if (!cm || line < 0 || line >= cm.lineCount()) return;
+  const text = cm.getLine(line);
+  let a = Math.max(0, Math.min(col, text.length)), b = a;
+  while (b < text.length && /\w/.test(text[b])) b++;
+  if (b === a) { if (a < text.length) b = a + 1; else if (a > 0) a = a - 1; }
+  if (b > a) marks.push(cm.markText({line, ch: a}, {line, ch: b}, {className: sev === 'w' ? 'cm-warnu' : 'cm-err', attributes: {title: msg}}));
+  const info = cm.lineInfo(line);
+  const old = info.gutterMarkers && info.gutterMarkers.diag;
+  if (old && old.classList.contains('e')) { old.title += '\n' + msg; return; }
+  const g = document.createElement('div');
+  g.className = 'dg ' + sev; g.textContent = sev === 'w' ? '!' : '×'; g.title = msg;
+  g.addEventListener('click', () => { cm.focus(); cm.setCursor({line, ch: col}); });
+  cm.setGutterMarker(line, 'diag', g);
+}
+function setStat(t, cls) { const s = $('runStat'); s.textContent = t; s.className = cls || ''; }
+let running = false;
+async function runCompile() {
+  const e = EX[S.cur], m = HJ.ex[e.id];
+  if (!m || running) return;
+  running = true; $('bRun').disabled = true;
+  const out = $('runOut');
+  $('oRun').classList.remove('hide');
+  $('runInfo').textContent = (m.mode === 'compile' ? 'RISC-V gcc 13.2 · xv6 user flags' : 'x86-64 gcc 13.2 · Linux') + ' · godbolt.org';
+  setStat('Compiling…');
+  out.innerHTML = '<span class="cmd">$ ' + esc(cmdLine(m)) + '</span>\n';
+  const run = m.mode !== 'compile';
+  const body = {source: assemble(e.id, getVal()), lang: 'c', allowStoreCodeDebug: false,
+    options: {userArguments: m.flags + ' -fdiagnostics-color=never', executeParameters: {args: [], stdin: ''},
+      compilerOptions: {executorRequest: run, skipAsm: true}, filters: {execute: run}, tools: [], libraries: []}};
+  let r = null, err = null;
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+    const resp = await fetch('https://godbolt.org/api/compiler/' + (m.cc || 'cg132') + '/compile', {
+      method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(body), signal: ctl.signal});
+    clearTimeout(tm);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    r = await resp.json();
+  } catch (x) { err = x; }
+  running = false; $('bRun').disabled = false;
+  if (err) {
+    setStat('Compiler unreachable', 'bad');
+    out.innerHTML += '<span class="e">error: could not reach the compiler service (' + esc(err.message || err) + ')</span>\n' +
+      '<span class="zh">没连上在线编译器。在 claude.ai 里打开时页面不能联网，请用 GitHub Pages 版：<a href="' + PAGES_URL + '" target="_blank" rel="noopener">' + PAGES_URL + '</a>。' +
+      '也可以点 "Copy full source"，把完整源文件粘贴到 Linux / WSL 里，用上面那条命令编译。</span>';
+    return;
+  }
+  renderResult(r, m, e);
+}
+function renderResult(r, m, e) {
+  clearMarks();
+  const out = $('runOut');
+  const br = r.buildResult || r;
+  const lines = (br.stderr || []).map(x => x.text.replace(/\x1b\[[0-9;]*[mK]/g, ''));
+  let nE = 0, nW = 0, h = '';
+  const seen = new Set();
+  const zh = msg => { const t = explain(msg); if (!t || seen.has(t)) return ''; seen.add(t); return '<span class="zh">' + esc(t) + '</span>'; };
+  for (const ln of lines) {
+    const d = ln.match(/^(.+?):(\d+):(\d+): (fatal error|error|warning|note): (.*)$/);
+    if (d) {
+      const sev = d[4] === 'warning' ? 'w' : d[4] === 'note' ? 'n' : 'e';
+      if (sev === 'e') nE++; if (sev === 'w') nW++;
+      const mine = d[1] === m.file;
+      const loc = d[1] + ':' + d[2] + ':' + d[3];
+      h += (mine ? '<a class="loc" data-l="' + (d[2] - 1) + '" data-c="' + (d[3] - 1) + '">' + esc(loc) + '</a>' : esc(loc)) +
+        ': <span class="' + sev + ' b">' + esc(d[4]) + ':</span> <span class="' + sev + '">' + esc(d[5]) + '</span>\n';
+      if (sev !== 'n') h += zh(d[5]);
+      if (mine && sev !== 'n') markDiag(d[2] - 1, d[3] - 1, sev, d[4] + ': ' + d[5]);
+    } else if (/undefined reference|cc1: |collect2|ld returned/.test(ln)) {
+      if (/undefined reference/.test(ln)) nE++;
+      h += '<span class="e">' + esc(ln) + '</span>\n' + zh(ln);
+    } else h += esc(ln) + '\n';
+  }
+  out.innerHTML += h;
+  if (br.code !== 0) {
+    setStat('Build failed · ' + nE + ' error' + (nE === 1 ? '' : 's') + (nW ? ', ' + nW + ' warning' + (nW === 1 ? '' : 's') : ''), 'bad');
+    out.innerHTML += '<span class="e b">Build failed.</span>';
+    return;
+  }
+  if (m.mode === 'compile') {
+    setStat(nW ? 'Compiled with warnings' : 'Compiled OK', nW ? 'warn' : 'ok');
+    out.innerHTML += '<span class="ok b">Compiled successfully.</span>\n<span class="zh">这题只能编译检查：运行它需要 xv6 和 QEMU。编译选项和 xv6 Makefile 一样（-Wall -Werror）。</span>';
+    return;
+  }
+  const exe = m.test ? './test' : './' + m.file.replace(/\.c$/, '');
+  let o = '<span class="cmd">$ ' + esc(exe) + '</span>\n';
+  const so = (r.stdout || []).map(x => x.text);
+  for (const ln of so) {
+    const c = /\[PASS\]|ALL TESTS PASSED/.test(ln) ? 'ok' : /\[FAIL\]|\[TIMEOUT\]|\[CRASH\]|\[PANIC\]/.test(ln) ? 'e' : /^== /.test(ln) ? 'n b' : /^Result:/.test(ln) ? 'b' : '';
+    o += (c ? '<span class="' + c + '">' + esc(ln) + '</span>' : esc(ln)) + '\n';
+    if (/\[TIMEOUT\]/.test(ln)) o += '<span class="zh">超时：多半是死锁（等待的条件永远不满足、忘了解锁或唤醒、sem_wait 前没放锁）或者死循环。</span>';
+    if (/\[CRASH\]/.test(ln)) o += '<span class="zh">段错误：解引用了空指针或野指针、数组越界，或者把整数地址直接当指针用（要强转）。</span>';
+    if (/\[PANIC\]/.test(ln)) o += '<span class="zh">内核 panic 了：比如 bmap 里块号算错落到了越界分支，或者 mappages 重复映射。</span>';
+  }
+  for (const x of (r.stderr || [])) o += '<span class="e">' + esc(x.text) + '</span>\n';
+  let ok = r.code === 0;
+  if (r.timedOut) { ok = false; o += '<span class="e">[TIMEOUT] killed by the time limit</span>\n<span class="zh">运行超时：多半是死锁或者死循环。</span>'; }
+  if (m.expect) {
+    const hit = so.join('\n').includes(m.expect[0]);
+    o += hit ? '<span class="ok">[PASS] output contains "' + esc(m.expect[0]) + '"</span>\n' : '<span class="e">[FAIL] expected the output to contain "' + esc(m.expect[0]) + '"</span>\n<span class="zh">要求：' + esc(m.expect[1]) + '。</span>';
+    ok = ok && hit;
+  }
+  o += '<span class="' + (r.code === 0 ? 'mute' : 'e') + '">[exit code ' + r.code + ']</span>';
+  out.innerHTML += o;
+  setStat(ok ? (nW ? 'All tests passed (with warnings)' : 'All tests passed') : 'Tests failed', ok ? 'ok' : 'bad');
+}
+async function copySource() {
+  const e = EX[S.cur], m = HJ.ex[e.id]; if (!m) return;
+  const src = '/* ' + cmdLine(m) + ' */\n' + assemble(e.id, getVal());
+  try { await navigator.clipboard.writeText(src); $('bCopySrc').textContent = 'Copied'; }
+  catch (x) {
+    $('oRun').classList.remove('hide'); setStat('Select and copy below');
+    $('runOut').textContent = src;
+  }
+  setTimeout(() => { $('bCopySrc').textContent = 'Copy full source'; }, 1600);
+}
+$('runOut').addEventListener('click', ev => {
+  const a = ev.target.closest('a.loc'); if (!a || !cm) return;
+  const pos = {line: +a.dataset.l, ch: +a.dataset.c};
+  cm.focus(); cm.setCursor(pos); cm.scrollIntoView(pos, 120);
+});
+$('bRun').addEventListener('click', runCompile);
+$('bCopySrc').addEventListener('click', copySource);
+
+/* ---------- editor: completion and PyCharm-like keys ---------- */
+const CKW = 'auto break case char const continue default do double else enum extern float for goto if inline int long return short signed sizeof static struct switch typedef union unsigned void volatile while bool true false NULL'.split(' ');
+const CKWSET = new Set(CKW);
+let vocab = new Set(CKW);
+function buildVocab() {
+  const m = HJ.ex[EX[S.cur].id];
+  vocab = new Set(CKW);
+  if (!m) return;
+  const txt = expand(m.pre || '') + '\n' +
+    ' printf perror malloc calloc free memset memmove memcpy strlen strcpy strcmp fork wait waitpid exit pipe read write close pthread_create pthread_join pthread_mutex_lock pthread_mutex_unlock pthread_mutex_init pthread_mutex_destroy pthread_cond_wait pthread_cond_signal pthread_cond_broadcast pthread_cond_init pthread_cond_destroy sem_init sem_wait sem_post sem_destroy';
+  (txt.match(/[A-Za-z_]\w{2,}/g) || []).forEach(w => { if (!/^(line|include|define|kernel|typedef)$/.test(w)) vocab.add(w); });
+}
+function hintFn(c) {
+  const cur = c.getCursor(), line = c.getLine(cur.line);
+  let s = cur.ch; while (s > 0 && /\w/.test(line[s - 1])) s--;
+  const w = line.slice(s, cur.ch);
+  if (w.length < 2) return null;
+  const doc = new Set(c.getValue().match(/[A-Za-z_]\w{2,}/g) || []);
+  const all = new Set([...doc, ...vocab]);
+  const rank = x => (doc.has(x) && !CKWSET.has(x) ? 0 : 1);
+  const list = [...all].filter(x => x.startsWith(w) && x !== w).sort((a, b) => rank(a) - rank(b) || a.length - b.length || a.localeCompare(b)).slice(0, 40);
+  return list.length ? {list, from: CodeMirror.Pos(cur.line, s), to: cur} : null;
+}
+let hintMoved = false;
+const hintOpts = {hint: hintFn, completeSingle: false, closeCharacters: /[\s()\[\]{};:>,.=+\-*\/&|!<"']/,
+  extraKeys: {
+    Up: (c, h) => { hintMoved = true; h.moveFocus(-1); },
+    Down: (c, h) => { hintMoved = true; h.moveFocus(1); },
+    Tab: (c, h) => h.pick(),
+    Enter: (c, h) => { if (hintMoved) h.pick(); else { h.close(); c.execCommand('newlineAndIndent'); } }
+  }};
+function showHint(c) { hintMoved = false; c.showHint(hintOpts); }
+function reformat(c) {
+  const cur = c.getCursor();
+  for (let i = 0; i < c.lineCount(); i++) c.indentLine(i, 'smart');
+  c.setCursor(cur);
+}
 function initEditor() {
   if (!window.CodeMirror) return;
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const M = mac ? 'Cmd-' : 'Ctrl-';
+  const keys = {
+    Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('  '),
+    'Shift-Tab': c => c.indentSelection('subtract'),
+    'Ctrl-Space': showHint,
+    'Alt-Shift-Up': 'swapLineUp', 'Alt-Shift-Down': 'swapLineDown',
+    'Ctrl-Alt-L': reformat
+  };
+  keys[M + 'Enter'] = () => runCompile();
+  keys['Shift-' + M + 'Enter'] = () => runCompile();
+  keys[M + 'D'] = 'duplicateLine';
+  keys[M + '/'] = 'toggleCommentIndented';
+  keys[M + 'Backspace'] = 'deleteLine';
+  keys[M + 'Y'] = 'deleteLine';
+  keys[M + 'S'] = () => save();
+  keys[M + 'Alt-L'] = reformat;
+  keys[M + 'F'] = 'findPersistent';
   cm = CodeMirror.fromTextArea($('ed'), {
-    mode: 'text/x-csrc', lineNumbers: true, lineWrapping: true,
+    mode: 'text/x-csrc', lineNumbers: true, lineWrapping: true, keyMap: CodeMirror.keyMap.sublime ? 'sublime' : 'default',
     indentUnit: 2, tabSize: 2, smartIndent: true, electricChars: true,
-    autoCloseBrackets: true, matchBrackets: true, viewportMargin: Infinity,
-    extraKeys: {
-      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('  '),
-      'Shift-Tab': c => c.indentSelection('subtract')
-    }
+    autoCloseBrackets: {pairs: '()[]{}\'\'""', explode: '[]{}()'}, matchBrackets: true, styleActiveLine: true,
+    foldGutter: true, gutters: ['diag', 'CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
+    viewportMargin: Infinity, extraKeys: keys
   });
   cm.on('change', () => { if (!isQa()) { S.code[EX[S.cur].id] = cm.getValue(); save(); } });
+  cm.on('inputRead', (c, ch) => {
+    if (ch.origin !== '+input' || c.state.completionActive) return;
+    if (!/^\w$/.test(ch.text[0])) return;
+    const t = c.getTokenAt(c.getCursor()).type;
+    if (t === 'comment' || t === 'string' || t === 'meta') return;
+    const cur = c.getCursor(), line = c.getLine(cur.line);
+    let s = cur.ch; while (s > 0 && /\w/.test(line[s - 1])) s--;
+    if (CKWSET.has(line.slice(s, cur.ch))) return;
+    showHint(c);
+  });
 }
+function setExam(on) {
+  S.exam = !!on; save();
+  document.body.classList.toggle('exam', S.exam);
+  $('examMode').checked = S.exam;
+}
+$('examMode').addEventListener('change', ev => setExam(ev.target.checked));
 
 function renderList() {
   let h = '', day = 0;
@@ -1778,15 +2406,24 @@ function renderEx() {
   const e = EX[S.cur];
   $('mProj').textContent = e.proj;
   $('mFile').textContent = e.file;
-  $('eTitle').textContent = e.title;
-  $('eTask').innerHTML = e.task;
+  $('eTitle').textContent = e.titleEn || e.title;
+  $('eTitleZh').textContent = e.titleEn ? e.title : '';
+  $('eTask').innerHTML = (e.taskEn || e.task) + (e.taskEn ? '<details class="zhtask noexam"' + (S.zhOpen ? ' open' : '') + '><summary>中文题面</summary>' + e.task + '</details>' : '');
+  const zd = $('eTask').querySelector('details');
+  if (zd) zd.addEventListener('toggle', () => { S.zhOpen = zd.open; save(); });
+  clearMarks();
+  $('oRun').classList.add('hide');
+  $('bRun').classList.toggle('hide', !HJ.ex[e.id]);
+  $('bCopySrc').classList.toggle('hide', !HJ.ex[e.id]);
+  $('keys').classList.toggle('hide', !HJ.ex[e.id]);
+  buildVocab();
   const qa = e.type === 'qa';
   setVal(S.code[e.id] != null ? S.code[e.id] : e.tpl);
-  $('qa').placeholder = '在这里写你的答案（考试可能要求用英文，关键词用英文写）';
-  $('edLabel').textContent = qa ? '在下面写答案（自动折行，内容会自动保存在这个浏览器里）' : '在下面的框架里写代码（括号和引号自动补全，回车自动缩进，Tab 缩进两格，内容自动保存在这个浏览器里）';
+  $('qa').placeholder = 'Write your answer here (in English if you can; key terms in English).';
+  $('edLabel').textContent = qa ? '在下面写答案（自动保存在这个浏览器里）' : '在下面写代码：括号引号自动配对，回车自动缩进，打字时自动补全（Tab 接受），自动保存在这个浏览器里。写完按 Compile & Run，用真实 gcc 编译并跑测试。';
   $('ans').parentElement.classList.toggle('wrap', qa);
   $('ansTitle').textContent = qa ? '参考答案' : '参考答案（逐行注释）';
-  $('chkNote').textContent = qa ? '检查只看答案里有没有提到关键概念和数字，写全了也建议对照一遍参考答案。' : '检查只看关键调用、顺序和常见写法，不会编译代码。通过了也建议对照一遍答案。';
+  $('chkNote').textContent = qa ? '检查只看答案里有没有提到关键概念和数字，写全了也建议对照一遍参考答案。' : '"检查关键点"只看写法、不编译；以 Compile & Run 的编译和测试结果为准。';
   $('oCheck').classList.add('hide');
   $('oAns').classList.add('hide');
   $('ans').textContent = e.ans;
@@ -1923,6 +2560,7 @@ addEventListener('claude:export', ev => ev.detail.setRows('#list', EX.map(e => (
 function start(d) {
   load(d);
   if (!cm) initEditor();
+  setExam(S.exam);
   renderEx();
   if (!S.g) newGrill();
   $('sGrill').textContent = S.g.total ? Math.round(S.g.right / S.g.total * 100) + '%' : '–';
