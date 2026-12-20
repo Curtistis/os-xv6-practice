@@ -131,6 +131,9 @@ li.CodeMirror-hint-active{background:var(--cob);color:#fff}
 .btn .k{font-weight:400;font-size:12px;opacity:.8;margin-left:6px}
 .btn:disabled{opacity:.6;cursor:default}
 .titlezh{font-size:15px;color:var(--mute);margin:-4px 0 10px}
+.bg{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:0 0 12px}
+.bg summary{cursor:pointer;font-weight:600;min-height:28px;color:var(--ink)}
+.bg p{margin:8px 0}.bg ul{margin:6px 0;padding-left:20px}.bg li{margin:3px 0}
 .zhtask{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
 .zhtask summary{cursor:pointer;color:var(--mute);font-size:14px;font-weight:600;min-height:28px}
 .extog{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:600;font-size:14px;padding:0 6px;cursor:pointer}
@@ -365,7 +368,15 @@ hints:['判断"是 50 的倍数"用 elapsed % P2_BOOST == 0。','0 % 50 也等�
 pits:['漏掉 <code>elapsed != 0</code> 会在 tick 0 就 boost。','<code>%</code> 比 <code>==</code> 优先级高，<code>elapsed % P2_BOOST == 0</code> 不用加括号；但 <code>&amp;&amp;</code> 两边各自是完整的比较。'],
 checks:[['has',/%\s*P2_BOOST/,'用 % P2_BOOST 判断倍数'],['has',/elapsed\s*!=\s*0|elapsed\s*>\s*0|elapsed\s*&&|!\s*elapsed/,'排除 elapsed == 0'],['has',/s\s*->\s*level\s*=\s*0/,'level 回到 0'],['has',/s\s*->\s*used\s*=\s*0/,'used 清零']]},
 
-{id:'p2q1', titleEn:`Report: RR dispatch counts, ready and sleep`, taskEn:`<p>Output of the RR experiment (run / ready / sleep / elapsed / dispatches for each job):</p>
+{id:'p2q1', bg:`<p><b>这题在说什么实验。</b>P2 让你给 xv6 写调度策略，然后跑一个测试程序：它同时启动几个 job（子进程），记录每个 job 在一段测量时间里的情况。时间的单位是 <b>tick</b>（时钟中断一次，xv6 里大约 0.1 秒）。</p>
+<ul>
+<li><b>RR（Round Robin，轮转）</b>：所有可运行的进程排成一队，每个跑一个<b>时间片</b>（quantum），用完就排到队尾。RR-1 是时间片 1 个 tick，RR-4 是 4 个 tick。</li>
+<li><b>派发（dispatch）</b>：调度器选中一个进程、让它上 CPU，算一次派发。</li>
+<li>进程的三种状态：<b>RUNNING</b>（正在 CPU 上跑）、<b>RUNNABLE</b>（能跑，在排队等 CPU）、<b>SLEEPING</b>（在等某件事，比如 <code>pause(3)</code> 要等 3 个 tick，这期间根本不能跑）。</li>
+<li>输出里的 <b>run / ready / sleep</b> 就是这个 job 在三种状态里各待了多少 tick，<b>elapsed</b> 是测量区间的总长度。</li>
+<li>Job 0 是纯计算的 CPU 密集型任务（一直算，从不睡），总共要 80 个 tick 的 CPU。Job 2 是"跑一下就睡"的交互式任务。</li>
+</ul>
+<p><b>怎么下手：</b>(1) 区分"能跑但没轮到"和"根本不能跑"，再把 Job 2 的三个数加起来。(2) Job 0 从不睡，每次上 CPU 只会因为时间片用完才下来，用 80 除以时间片长度。</p>`, titleEn:`Report: RR dispatch counts, ready and sleep`, taskEn:`<p>Output of the RR experiment (run / ready / sleep / elapsed / dispatches for each job):</p>
 <ul><li>RR-1 (quantum 1): Job 0 run=80, dispatches=<b>80</b>; Job 2 run=6, ready=9, sleep=17, elapsed=32</li><li>RR-4 (quantum 4): Job 0 run=80, dispatches=<b>20</b></li></ul>
 <p>Answer: (1) What is the difference between <i>ready</i> and <i>sleep</i>? Use Job 2's row to verify elapsed = run + ready + sleep. (2) Why is Job 0 dispatched 80 times in one configuration and 20 times in the other?</p>`, type:'qa', short:'报告：派发次数和 ready', proj:'P2', day:1, file:'报告 Q1', title:'报告题：RR 的派发次数、ready 和 sleep',
 task:`<p>RR 实验的输出（每个 job 的 run / ready / sleep / elapsed / dispatches）：</p>
@@ -390,7 +401,15 @@ hints:['ready 是"能跑但没轮到"，sleep 是"根本不能跑"。','Job 0 �
 pits:['把 sleep 也算成 CPU 等待时间是错的：睡眠的进程调度器根本选不到。','不要从派发次数推出"上下文切换开销"，题目明确说不能这样推断。'],
 checks:[['kw',['runnable','可运行','能跑','就绪'],'说明 ready 是可运行但在等 CPU'],['kw',['sleep','睡眠','阻塞','block'],'说明 sleep 是阻塞、不可运行'],['kw',['32'],'用 6 + 9 + 17 = 32 验证恒等式'],['kw',['80'],'提到 80 次派发'],['kw',['20'],'提到 20 次派发'],['kw',['时间片','quantum'],'用时间片长度解释派发次数']]},
 
-{id:'p2q5', titleEn:`Report: demotion after boost, and why sleeping does not keep Q0`, taskEn:`<p>MLFQ output: Job 0 (long CPU-bound job) has <b>demotions=2, boosts=1</b>. Job 2 (runs 1 tick then <code>pause(3)</code>, 6 rounds) has ready = <b>22</b> under both RR-4 and MLFQ, and demotions=1.</p>
+{id:'p2q5', bg:`<p><b>MLFQ（多级反馈队列）</b>是这个 project 要实现的调度策略。这里只有两级：</p>
+<ul>
+<li><b>Q0</b>（高优先级）和 <b>Q1</b>（低优先级）。调度器总是先跑 Q0 里的进程，Q0 空了才跑 Q1。</li>
+<li>每个进程有 <code>level</code>（在哪一级）和 <code>used</code>（在当前级已经用掉多少 tick）。在 Q0 累计用满 <code>P2_HIGH = 2</code> 个 tick 就被<b>降级（demotion）</b>到 Q1。</li>
+<li><b>Boost（提升）</b>：每过 <code>P2_BOOST = 50</code> 个 tick，把所有进程放回 Q0、<code>used</code> 清零，防止 Q1 里的进程一直轮不到（饥饿）。</li>
+<li><b>睡眠和唤醒</b>：这个作业规定，进程睡眠时不消耗预算，醒来时 <code>level</code> 和 <code>used</code> <b>都保持原样</b>（就是第 2 道代码题 <code>policy_wake</code> 什么都不做）。</li>
+</ul>
+<p>直觉上 MLFQ 想做到：短的、交互式的进程留在高优先级，长时间占 CPU 的进程沉到低优先级。这道题问的是这个直觉在什么情况下不成立。</p>
+<p><b>怎么下手：</b>(1) boost 之后 Job 0 拿到一份新的 2-tick 预算，它会怎么用？(2) Job 2 每轮跑 1 个 tick，<code>used</code> 醒来后不清零，几轮之后会怎样？</p>`, titleEn:`Report: demotion after boost, and why sleeping does not keep Q0`, taskEn:`<p>MLFQ output: Job 0 (long CPU-bound job) has <b>demotions=2, boosts=1</b>. Job 2 (runs 1 tick then <code>pause(3)</code>, 6 rounds) has ready = <b>22</b> under both RR-4 and MLFQ, and demotions=1.</p>
 <p>Answer: (1) Why is a long CPU-bound job demoted again after a boost? (2) Why can Job 2 not stay in Q0 forever even though it sleeps often?</p>`, type:'qa', short:'报告：boost 和睡眠', proj:'P2', day:1, file:'报告 Q5', title:'报告题：boost 后再降级、睡眠不能保住 Q0',
 task:`<p>MLFQ 实验输出：Job 0（长 CPU 任务）<b>demotions=2、boosts=1</b>；Job 2（每轮跑 1 个 tick 再 pause(3)，共 6 轮）的 ready 在 RR-4 和 MLFQ 下都是 <b>22</b>，demotions=1。</p>
 <p>回答：(1) 为什么一个长 CPU 任务 boost 之后又会被降级？(2) 为什么 Job 2 经常睡眠，也不能保证一直留在 Q0？</p>`,
@@ -1245,7 +1264,14 @@ hints:['用 while (ip->type == T_SYMLINK) 循环，配一个 depth 计数器。'
 pits:['先 <code>namei</code>/<code>ilock</code> 下一个再放当前的：链接指向自己时，同一个 inode 被锁两次，死锁。','忘了 <code>ilock</code> 就读 <code>ip-&gt;type</code>：inode 内容可能还没从磁盘读进来。','没有深度限制：a 指向 b、b 指向 a 时无限循环。'],
 checks:[['has',/while\s*\(\s*ip\s*->\s*type\s*==\s*T_SYMLINK\s*\)/,'用 while (ip->type == T_SYMLINK) 循环跟随'],['has',/readi\s*\(/,'用 readi 读出目标路径'],['has',/namei\s*\(/,'用 namei 找下一个 inode'],['has',/ilock\s*\(\s*ip\s*\)/,'namei 之后 ilock(ip)'],['has',/10/,'限制最多跟随 10 层'],['before',/iunlockput\s*\(\s*ip\s*\)\s*;\s*\n?\s*if\s*\(\s*\(\s*ip\s*=\s*namei|iunlockput/,/namei\s*\(/,'先 iunlockput 当前 inode，再 namei','T_SYMLINK'],['count',/end_op\s*\(\s*\)/g,2,'出错返回前要 end_op()'],['has',/T_DIR/,'跟随结束后重新检查目录']]},
 
-{id:'a4q1', titleEn:`Written: which addrs entry holds a logical block (block arithmetic)`, taskEn:`<p>The inode has 10 direct pointers, 1 singly-indirect and 2 doubly-indirect pointers; BSIZE = 1024 and a block number is 4 bytes.</p>
+{id:'a4q1', bg:`<p><b>inode 怎么找到文件的数据块。</b>文件内容按块（block）存，一块 <code>BSIZE = 1024</code> 字节。文件的第 0 块、第 1 块……叫<b>逻辑块号</b> <code>bn</code>；它们实际放在磁盘的哪一块，记在 inode 的 <code>addrs[]</code> 数组里。</p>
+<ul>
+<li><b>直接指针</b>：<code>addrs[0..9]</code> 里直接写着磁盘块号，每个管 1 块。</li>
+<li><b>一级间接</b>：<code>addrs[10]</code> 指向一个"索引块"，这个块本身不存数据，里面是 1024 ÷ 4 = <b>256</b> 个块号，所以它管 256 块。</li>
+<li><b>双重间接</b>：<code>addrs[11]</code> 指向第一级索引块（256 个块号），每个块号再指向一个第二级索引块（又是 256 个块号），所以管 256 × 256 = <b>65536</b> 块。<code>addrs[12]</code> 是第二个双重间接，再管 65536 块。</li>
+</ul>
+<p>就像查字典：直接指针是"直接翻到那一页"，一级间接是"先查目录再翻页"，双重间接是"先查总目录、再查分目录、最后翻页"。</p>
+<p><b>怎么下手：</b>先写出四段逻辑块号的范围（0~9、10~265、266~65801、65802~131337），看 <code>bn</code> 落在哪一段；落在双重间接里就减掉 266，再用 ÷ 65536、÷ 256、% 256 算下标。这和代码题 bmap 的计算完全一样。</p>`, titleEn:`Written: which addrs entry holds a logical block (block arithmetic)`, taskEn:`<p>The inode has 10 direct pointers, 1 singly-indirect and 2 doubly-indirect pointers; BSIZE = 1024 and a block number is 4 bytes.</p>
 <p>(1) Logical blocks <b>266, 65801, 65802</b> (numbered from 0): which <code>ip-&gt;addrs[i]</code> does each use, and what are the indices inside each level of indirect block? Show your calculation. (2) Without adding inode pointers, why can a file still have up to 131338 data blocks?</p>
 <p>Extra practice: where are <b>9, 10, 265, 300, 131337</b>?</p>`, type:'qa', short:'书面：块号计算', proj:'A4', day:2, file:'question1.txt', title:'书面题：逻辑块号落在哪里（块号计算）',
 task:`<p>inode 有 10 个直接指针、1 个一级间接、2 个双重间接；BSIZE = 1024，块号 4 字节。</p>
@@ -1282,7 +1308,14 @@ hints:['先把四段范围写出来：0~9、10~265、266~65801、65802~131337。
 pits:['忘了减掉前面的 10 + 256 = 266。','逻辑块从 0 开始编号：一级间接覆盖 10 ~ 265，不是 10 ~ 266。','65801 还在 addrs[11]，65802 才进入 addrs[12]。'],
 checks:[['kw',['addrs[11]','addrs[ 11 ]'],'266 和 65801 用 addrs[11]'],['kw',['addrs[12]'],'65802 用 addrs[12]'],['kw',['266'],'双重间接从 266 开始'],['kw',['65536','65,536'],'一个双重间接管 65536 块'],['kw',['255'],'65801 的两级下标都是 255'],['kw',['131338','131,338'],'最大 131338 块'],['kw',['34'],'加练：300 的第二级下标是 34']]},
 
-{id:'a4q2', titleEn:`Written: creating and resolving symbolic links`, taskEn:`<p>/data/original and /data/other are existing regular files. Run in order:</p>
+{id:'a4q2', bg:`<p><b>符号链接（symbolic link）</b>是一种特殊文件，类型是 <code>T_SYMLINK</code>，它的内容只是一个路径字符串，类似 Windows 的快捷方式。</p>
+<ul>
+<li><code>symlink(target, path)</code>：在 <code>path</code> 处新建一个链接文件，里面写上字符串 <code>target</code>。<code>target</code> 存不存在都无所谓；但如果 <code>path</code> 这个名字已经被占用，就失败返回 -1（不会覆盖）。</li>
+<li><code>open(path, ...)</code> 遇到链接时会"跟随"它：读出里面存的路径，再去打开那个路径；如果那又是链接，就继续跟，直到碰到普通文件（作业规定最多跟 10 层，防止 A→B→A 这样的环）。</li>
+<li><code>O_NOFOLLOW</code>：打开时加上这个标志，就<b>不跟随</b>，直接打开链接文件本身。</li>
+<li><code>fstat(fd)</code>：查看一个已打开文件的信息，包括它的类型（普通文件、目录、链接……）。</li>
+</ul>
+<p><b>怎么下手：</b>按顺序一行一行执行，每执行一行就写下 /link1、/link2 里现在存的是什么字符串；第三行先判断 <code>path</code> 是否已存在。然后照着 open 的跟随规则一步步走。</p>`, titleEn:`Written: creating and resolving symbolic links`, taskEn:`<p>/data/original and /data/other are existing regular files. Run in order:</p>
 <pre><code>symlink("/data/original", "/link1");
 symlink("/link1", "/link2");
 symlink("/data/other", "/link1");</code></pre>
@@ -1406,7 +1439,21 @@ hints:['struct arg 里放 lo、hi、sum 三个字段。','worker 第一行：str
 pits:['传 <code>&amp;i</code> 给所有线程：大家拿到的是同一个地址，值还在变。每个线程要有自己的参数。','<code>void*</code> 不能直接 <code>p-&gt;lo</code>，要先强转。','没 join 就读结果：线程可能还没算完。'],
 checks:[['has',/struct\s+arg\s*\{[^}]*\w+[^}]*\}/,'struct arg 里有字段'],['has',/\(\s*struct\s+arg\s*\*\s*\)\s*p/,'worker 里把 void* 强转成 struct arg *'],['has',/pthread_create\s*\(\s*&/,'pthread_create 第一个参数传 pthread_t 的地址'],['has',/&\s*\w+\s*\[\s*i\s*\]\s*\)/,'每个线程传自己那份参数的地址 &args[i]'],['not',/pthread_create\s*\([^;]*,\s*&\s*i\s*\)/,'不能把 &i 传给线程'],['has',/pthread_join\s*\(/,'用 pthread_join 等待'],['before',/pthread_join/,/printf/,'join 之后再打印结果']]},
 /* ======================= P3 ======================= */
-{id:'p3t1', titleEn:`Report: PTE bits and the permissions of special pages`, taskEn:`<p>(1) Explain the meaning of each PTE bit V, R, W, X, U, G, A, D. Who sets A and D, and when?</p>
+{id:'p3t1', bg:`<p><b>页表和 PTE。</b>每个进程看到的地址是虚拟地址，CPU 里的 MMU 通过<b>页表</b>把它翻译成物理地址，一页 4096 字节。页表里每一项叫 <b>PTE</b>（page table entry），里面除了物理页号，还有 10 个标志位，决定这一页能不能访问、能怎么访问。RISC-V（xv6 用的 CPU 架构）的标志位：</p>
+<ul>
+<li><b>V</b> valid（这一项有效），<b>R</b> 可读，<b>W</b> 可写，<b>X</b> 可执行（能当代码跑），<b>U</b> user（用户态程序能访问；没有 U 的页只有内核能碰）。</li>
+<li><b>G</b> global，<b>A</b> accessed（被访问过），<b>D</b> dirty（被写过）。</li>
+</ul>
+<p><b>pgdump</b> 是作业里打印当前进程页表的工具，每页显示一串字母，比如 <code>VRXUA</code> 表示这几个位是 1。</p>
+<p>几种特殊页（都在用户地址空间里）：</p>
+<ul>
+<li><b>text 页</b>：程序的代码。</li>
+<li><b>stack guard 页</b>：用户栈正下方的一页，栈溢出时会先撞到它。</li>
+<li><b>TRAPFRAME</b>：进程从用户态进入内核时，用来保存用户寄存器的一页。</li>
+<li><b>TRAMPOLINE</b>：进出内核的那段汇编代码（uservec / userret）所在的页。</li>
+<li><b>USYSCALL</b>：内核和用户共享的一页，里面放着进程的 pid（实验里加的）。</li>
+</ul>
+<p><b>怎么下手：</b>对每一页问两个问题：用户程序需要直接访问它吗（决定有没有 U）？它是代码还是数据、要不要写（决定 R/W/X）？A/D 看"有没有被访问过/写过"。</p>`, titleEn:`Report: PTE bits and the permissions of special pages`, taskEn:`<p>(1) Explain the meaning of each PTE bit V, R, W, X, U, G, A, D. Who sets A and D, and when?</p>
 <p>(2) Why do these pages have these permissions in pgdump: text page <code>VRXUA</code>; stack guard page <code>VRW</code> (no U); TRAPFRAME <code>VRWAD</code> (no U); TRAMPOLINE <code>VRXA</code> (no U); USYSCALL <code>VRWU</code>?</p>`, type:'qa', short:'报告：PTE 各个位', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：PTE 各个位，以及特殊页的权限',
 task:`<p>(1) 解释 PTE 里 V、R、W、X、U、G、A、D 每一位的含义。A 和 D 是谁设置的、什么时候设置？</p>
 <p>(2) pgdump 里这几页的权限为什么是这样：text 页 <code>VRXUA</code>；stack guard 页 <code>VRW</code>（没有 U）；TRAPFRAME <code>VRWAD</code>（没有 U）；TRAMPOLINE <code>VRXA</code>（没有 U）；USYSCALL <code>VRWU</code>？</p>`,
@@ -1433,7 +1480,15 @@ hints:['A/D 不是内核写的，搜一下 start.c 里的 MENVCFG_ADUE。','没�
 pits:['说 A/D 是内核设置的：在这个 xv6 里是硬件（Svadu）自动设置的。','把 guard page 说成"没有映射"：它是映射了的，只是没有 U。'],
 checks:[['kw',['Accessed','访问过','被访问','读、写或取指'],'解释 A = accessed'],['kw',['Dirty','写过','被写'],'解释 D = dirty'],['kw',['硬件','hardware','MMU'],'A/D 由硬件设置'],['kw',['ADUE','Svadu','menvcfg'],'提到 MENVCFG_ADUE / Svadu'],['kw',['uvmclear'],'guard 页的 U 被 uvmclear 清掉'],['kw',['内核态','supervisor','S-mode','kernel mode'],'TRAPFRAME/TRAMPOLINE 只在内核态用'],['kw',['置换','replacement','clock','LRU'],'A 位用于页面置换']]},
 
-{id:'p3t1b', titleEn:`Report: sbrk vs sbrklazy, the page-fault path, USYSCALL`, taskEn:`<p>(1) In pgdump, some heap pages are <code>pte 0x0</code> while neighbouring pages are mapped. Explain the difference between <code>sbrk</code> and <code>sbrklazy</code>, and give the complete kernel path that turns a <code>pte 0x0</code> page into a mapped page the first time the user touches it.</p>
+{id:'p3t1b', bg:`<p><b>sbrk 是什么。</b>进程用 <code>malloc</code> 要内存时，底层靠 <code>sbrk(n)</code> 把堆的末尾 <code>p-&gt;sz</code> 往上推 n 字节。</p>
+<ul>
+<li><b>eager（立即）</b>分配：<code>sbrk</code> 当场分配物理页、建好 PTE。</li>
+<li><b>lazy（懒）</b>分配：<code>sbrklazy</code> 只把 <code>p-&gt;sz</code> 加大，先不分配；等程序真的去访问那一页时再分配。很多程序要了内存却不全用，懒分配能省内存、省时间。</li>
+<li>没分配的页在页表里就是 <code>pte 0x0</code>（V=0）。</li>
+</ul>
+<p><b>缺页（page fault）怎么处理。</b>访问 V=0 的页时，硬件不会让这条指令完成，而是"陷入"内核（trap）。RISC-V 会把原因写进 <code>scause</code> 寄存器（13 = 读出错，15 = 写出错），出错的地址写进 <code>stval</code>，出错指令的地址写进 <code>sepc</code>。xv6 里用户态的 trap 先进 trampoline 的 <code>uservec</code>，再到 C 函数 <code>usertrap()</code>；作业里 <code>usertrap</code> 会调用 <code>vmfault()</code> 去分配这一页。</p>
+<p><b>系统调用为什么慢。</b>普通的系统调用（比如 <code>getpid()</code>）要执行 <code>ecall</code> 指令陷入内核：保存所有寄存器、切换页表、在内核里处理、再切回来。如果只是读一个不会变的值，可以让内核把它放在一页用户能读的内存里，用户程序直接读，这就是 USYSCALL 页。</p>
+<p><b>怎么下手：</b>(1) 先说两种 sbrk 各做了什么，再按"硬件发现 → 进内核 → 分配 → 回用户态重新执行"写路径。(2) 说清楚 ugetpid 只是一次普通的内存读，再联系 Linux 的 vDSO。</p>`, titleEn:`Report: sbrk vs sbrklazy, the page-fault path, USYSCALL`, taskEn:`<p>(1) In pgdump, some heap pages are <code>pte 0x0</code> while neighbouring pages are mapped. Explain the difference between <code>sbrk</code> and <code>sbrklazy</code>, and give the complete kernel path that turns a <code>pte 0x0</code> page into a mapped page the first time the user touches it.</p>
 <p>(2) 0x3fffffd000 is the USYSCALL page. What is it? Why does <code>ugetpid()</code> not need to trap into the kernel? Which mechanism in real operating systems does it correspond to?</p>`, type:'qa', short:'报告：缺页路径和 USYSCALL', proj:'P3', day:3, file:'报告 Task 1', title:'报告题：sbrk 和 sbrklazy、缺页路径、USYSCALL',
 task:`<p>(1) pgdump 里堆的有些页是 <code>pte 0x0</code>，而旁边的页已经映射。说明 <code>sbrk</code> 和 <code>sbrklazy</code> 的区别，并写出一个 <code>pte 0x0</code> 的页第一次被用户访问时，内核把它变成已映射页的完整路径。</p>
 <p>(2) 0x3fffffd000 是 USYSCALL 页。它是什么？为什么 <code>ugetpid()</code> 不用陷入内核？对应真实操作系统里的什么机制？</p>`,
@@ -1522,7 +1577,14 @@ hints:['guard page 地址：PGROUNDDOWN(r_sp()) - PGSIZE。','用 volatile char 
 pits:['不用 <code>volatile</code>：读出来没用的值可能被编译器优化掉，根本不会访问内存。','在父进程里直接访问：父进程被杀，第二种访问就测不到了。','<code>wait(status)</code> 漏了 <code>&amp;</code>。','做完 Task 4 之后，访问 guard page 会让栈增长而不是 fault，那时要访问再下面一页。'],
 checks:[['has',/fork\s*\(\s*\)/,'用 fork 在子进程里触发'],['has',/==\s*0/,'区分子进程'],['has',/r_sp\s*\(\s*\)/,'用 r_sp() 取栈指针'],['has',/PGROUNDDOWN/,'用 PGROUNDDOWN 找到栈所在页'],['has',/-\s*PGSIZE/,'减 PGSIZE 得到下一页'],['has',/volatile/,'用 volatile 指针访问'],['has',/wait\s*\(\s*&/,'父进程 wait(&status)'],['count',/run\s*\(\s*"/g,2,'store 和 load 各触发一次']]},
 
-{id:'p3t2', titleEn:`Report: scause, stval, sepc and how the process is killed`, taskEn:`<p>stackguard output: store gives <code>usertrap(): unexpected scause 0xf ... sepc=0xe0 stval=0x3008</code>; load gives <code>scause 0xd ... sepc=0x22 stval=0x3008</code>.</p>
+{id:'p3t2', bg:`<p><b>stackguard 实验</b>就是第 3 天那道代码题：子进程故意去读写栈下面的 guard page（这一页映射了，但没有 U 位，用户态不许碰），看内核怎么处理。</p>
+<ul>
+<li>RISC-V 发生异常时，硬件会填三个寄存器：<b>scause</b> 写原因编号（12 = 取指令出错，13 = 读数据出错，15 = 写数据出错），<b>stval</b> 写出错的那个数据地址，<b>sepc</b> 写出错的那条指令的地址。</li>
+<li>输出里 <code>0xf</code> 是十六进制的 15，<code>0xd</code> 是 13。</li>
+<li>xv6 的处理：<code>usertrap()</code> 发现是缺页就调用 <code>vmfault()</code> 试着分配；分配不了（比如这页本来就映射了，只是权限不对），就打印 <code>unexpected scause</code>，把进程标记为要杀掉。</li>
+<li>进程退出的流程：<code>kexit()</code> 关文件、把状态改成 <b>ZOMBIE</b>（僵尸：已经死了但还没被回收），然后切走；父进程在 <code>wait()</code> 里发现这个僵尸子进程，拿走它的退出码，释放它的内存（<code>freeproc</code>）。被内核杀掉的进程退出码是 -1。</li>
+</ul>
+<p><b>怎么下手：</b>(1) 对照 13/15 的含义说 store 和 load；stval 和 sepc 一个是"数据地址"一个是"指令地址"。权限检查失败为什么也算 page fault：RISC-V 把"翻译不能完成这次访问"都归为 page fault。(2) 按 usertrap → setkilled → kexit → ZOMBIE → 父进程 wait → freeproc 的顺序写。</p>`, titleEn:`Report: scause, stval, sepc and how the process is killed`, taskEn:`<p>stackguard output: store gives <code>usertrap(): unexpected scause 0xf ... sepc=0xe0 stval=0x3008</code>; load gives <code>scause 0xd ... sepc=0x22 stval=0x3008</code>.</p>
 <p>(1) Why do the two scause values differ? What do stval and sepc contain? The guard page is mapped, so why does a permission mismatch also count as a page fault? (2) From printing <code>unexpected scause</code> to the process disappearing, which functions run, in order?</p>`, type:'qa', short:'报告：scause 和被杀路径', proj:'P3', day:3, file:'报告 Task 2', title:'报告题：scause、stval、sepc 和进程被杀的路径',
 task:`<p>stackguard 的输出：store 时 <code>usertrap(): unexpected scause 0xf ... sepc=0xe0 stval=0x3008</code>；load 时 <code>scause 0xd ... sepc=0x22 stval=0x3008</code>。</p>
 <p>(1) 两次 scause 为什么不同？stval 和 sepc 里分别是什么？guard page 明明已经映射，为什么权限不对也算 page fault？(2) 从打印 <code>unexpected scause</code> 到进程消失，依次经过哪些函数？</p>`,
@@ -1999,7 +2061,15 @@ hints:['proc_freepagetable 加一行 uvmunmap(pagetable, STACK_LIMIT, MAX_STACK_
 pits:['忘了释放栈窗口：进程退出后物理页泄漏，freewalk 还会因为留下的叶子 panic。','fetchaddr 没改：栈上的 argv 数组（局部变量）传给 exec 会失败。这是报告里提到的真实 bug。','上限写成 <code>&gt;=</code>：正好长到 STACK_LIMIT 本该成功，却被拒绝。'],
 checks:[['has',/uvmunmap\s*\(\s*pagetable\s*,\s*STACK_LIMIT\s*,\s*MAX_STACK_PAGES\s*,\s*1\s*\)/,'uvmunmap(pagetable, STACK_LIMIT, MAX_STACK_PAGES, 1)'],['has',/sz\s*\+\s*n\s*>\s*STACK_LIMIT/,'growproc 上限改成 STACK_LIMIT'],['has',/addr\s*\+\s*n\s*>\s*STACK_LIMIT/,'sbrk 懒分配上限改成 STACK_LIMIT'],['has',/addr\s*>=\s*STACK_LIMIT/,'fetchaddr 接受栈窗口里的地址'],['has',/STACK_TOP/,'栈窗口上界 STACK_TOP'],['not',/UTOP/,'不再用 UTOP 当堆的上限']]},
 
-{id:'p3t4', titleEn:`Report: why the same stack address does not clash, ASLR, design choices`, taskEn:`<p>(1) Every process has its stack at the same virtual address; why do they not interfere? Why do real systems still randomize the stack address (ASLR)? What would ASLR cost in xv6?</p>
+{id:'p3t4', bg:`<p><b>栈窗口。</b>P3 把每个进程的用户栈挪到一个固定的虚拟地址区间 <code>[STACK_LIMIT, STACK_TOP)</code>，所有进程都一样。</p>
+<ul>
+<li><b>虚拟地址相同 ≠ 物理内存相同</b>：每个进程有自己的页表，CPU 的 <code>satp</code> 寄存器指向当前进程的页表，切换进程时换掉它。同一个虚拟地址在不同页表里可以翻译到不同的物理页。</li>
+<li><b>ASLR</b>（Address Space Layout Randomization，地址空间布局随机化）：每次运行程序时，把栈、堆、库放在随机位置。原因是<b>缓冲区溢出攻击</b>：攻击者往栈上的数组写超长数据，覆盖函数的返回地址，让程序跳到他想要的代码；如果栈和代码的地址每次都一样，攻击者就知道往哪跳。</li>
+<li><b>TLB</b>：CPU 里缓存"虚拟页 → 物理页 + 权限"的小缓存。改了 PTE 之后，TLB 里可能还是旧的；<code>sfence.vma</code> 指令把它清掉。</li>
+<li>mprotect 的规则（代码题里做过）：只要有一页不合法就返回 -1，并且什么都不改。</li>
+<li>"当前栈底"：栈从 <code>STACK_TOP</code> 往下按需一页页长，内核需要知道它目前长到哪，才能判断一次缺页是不是"刚好在栈底下面一页"。</li>
+</ul>
+<p><b>怎么下手：</b>(1) 先讲页表和 satp，再讲攻击者需要知道地址这一点，最后想想 STACK_TOP 从常量变成变量要改哪些地方。(2) 设计题没有唯一答案，选一种、说出好处和代价就行。</p>`, titleEn:`Report: why the same stack address does not clash, ASLR, design choices`, taskEn:`<p>(1) Every process has its stack at the same virtual address; why do they not interfere? Why do real systems still randomize the stack address (ASLR)? What would ASLR cost in xv6?</p>
 <p>(2) Design: why does mprotect need two loops, and why <code>sfence.vma</code> at the end? Would you record the "current stack bottom" in a field of struct proc, or derive it from the page table? Say which you choose and why.</p>`, type:'qa', short:'报告：ASLR 和设计选择', proj:'P3', day:3, file:'报告 Task 3/4', title:'报告题：同一个栈地址为什么不冲突、ASLR、设计选择',
 task:`<p>(1) 所有进程的栈都在同一个虚拟地址，为什么互不干扰？真实系统为什么还要随机化栈地址（ASLR）？在 xv6 里做 ASLR 要付出什么代价？</p>
 <p>(2) 设计题：mprotect 为什么要两遍循环、最后为什么要 sfence.vma？"当前栈底"记在 struct proc 的字段里，还是从页表推出来？说说你选哪种、理由是什么。</p>`,
@@ -2408,8 +2478,8 @@ function renderEx() {
   $('mFile').textContent = e.file;
   $('eTitle').textContent = e.titleEn || e.title;
   $('eTitleZh').textContent = e.titleEn ? e.title : '';
-  $('eTask').innerHTML = (e.taskEn || e.task) + (e.taskEn ? '<details class="zhtask noexam"' + (S.zhOpen ? ' open' : '') + '><summary>中文题面</summary>' + e.task + '</details>' : '');
-  const zd = $('eTask').querySelector('details');
+  $('eTask').innerHTML = (e.bg ? '<details class="bg noexam" open><summary>背景知识（先看这个）</summary>' + e.bg + '</details>' : '') + (e.taskEn || e.task) + (e.taskEn ? '<details class="zhtask noexam"' + (S.zhOpen ? ' open' : '') + '><summary>中文题面</summary>' + e.task + '</details>' : '');
+  const zd = $('eTask').querySelector('details.zhtask');
   if (zd) zd.addEventListener('toggle', () => { S.zhOpen = zd.open; save(); });
   clearMarks();
   $('oRun').classList.add('hide');
