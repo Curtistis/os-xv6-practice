@@ -21,7 +21,7 @@
 html{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"PingFang SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk","PingFang SC",sans-serif;font-weight:600;line-height:1.1;margin:0}
-code,pre,textarea{font-family:"JetBrains Mono",Menlo,monospace}
+code,pre,textarea,.CodeMirror{font-family:"JetBrains Mono",Menlo,monospace;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 pre{overflow-x:auto;margin:0}
 button{font:inherit;cursor:pointer}
 button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #ff7a1a;outline-offset:2px}
@@ -153,6 +153,26 @@ body.exam .noexam{display:none!important}
  textarea{min-height:340px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.gd{max-width:980px}
+.ghead h2{font-size:clamp(24px,3vw,32px)}.ghead p{color:var(--mute);margin:8px 0 0}
+.gtoc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px;position:static;border:0;background:none}
+.gtoc a{padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px}
+.gtoc a:hover{border-color:var(--cob)}
+.gsec{border-top:1px solid var(--line);padding-top:18px;margin-top:22px;scroll-margin-top:60px}
+.gsec h3{font-size:22px;margin-bottom:10px}.gsec h4{font-size:17px;margin:20px 0 6px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 16px}
+.rules div{background:var(--pale);border-radius:10px;padding:12px 14px}.rules p{margin:6px 0 0;font-size:15px}
+.gt{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:15px;display:block;overflow-x:auto}
+.gt th,.gt td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.gt th{background:var(--pale);font-weight:600}
+.gcode{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;margin:8px 0}
+.golink{color:var(--cob);font-weight:600;text-decoration:none;white-space:nowrap}.golink:hover{text-decoration:underline}
+:root[data-theme=dark] .golink{color:#8aa6ff}
+@media (prefers-color-scheme:dark){.golink{color:#8aa6ff}}
+.formula{background:var(--pale);border-left:4px solid var(--cob);padding:10px 14px;border-radius:6px}
+.gqa{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}.gqa summary{cursor:pointer;font-weight:600}
+.gqa p{margin:8px 0}
+@media (max-width:760px){.rules{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -169,12 +189,331 @@ body.exam .noexam{display:none!important}
  </div>
 </header>
 <nav class="pad"><div class="in" role="tablist">
+ <button role="tab" id="tabGuide" aria-selected="false">抢分路线</button>
  <button role="tab" id="tabCode" aria-selected="true">练习题</button>
  <button role="tab" id="tabGrill" aria-selected="false">找错快问</button>
  <label class="extog" title="只保留编译运行：隐藏提示、答案、关键点检查和中文题面"><input type="checkbox" id="examMode"> 考试模式</label>
 </div></nav>
 
 <main class="pad">
+ <section id="vGuide" class="hide">
+<div class="gd">
+<div class="ghead">
+ <h2>抢分路线：零基础也能拿分</h2>
+ <p>按<b>拿分难易</b>排，不按章节。所有分数都是我把代码放进这个网站的测试程序，在真实 gcc 上跑出来的结果（<b>测试点通过数 / 总数</b>）。你的目标不是全会，而是<b>每道题都交一个能编译的版本，能拿几个测试点就拿几个</b>。</p>
+</div>
+<nav class="gtoc"><a href="#g1">① 三条铁律</a><a href="#g2">② 抢分顺序表</a><a href="#g3">③ 只要会这些 C</a><a href="#g4">④ 终端命令</a><a href="#g5">⑤ 报错怎么看</a><a href="#g6">⑥ 万能模板</a><a href="#g7">⑦ 报告题/简答题</a></nav>
+
+<section id="g1" class="gsec"><h3>① 三条铁律（先背这个）</h3>
+<div class="rules">
+<div><b>1. 编译不过 = 0 分。</b><p>要返回值的函数，模板里只有 <code>// TODO</code> 时直接编译就报错（xv6 用 <code>-Werror</code>，警告也算错），一个测试都跑不了。</p></div>
+<div><b>2. 先交一个能编译的空壳。</b><p>函数要返回 <code>int</code>/<code>uint64</code>，就先写一行 <code>return -1;</code>；返回 <code>void</code> 的什么都不写也能编译。</p></div>
+<div><b>3. 先写"出错就 return -1"的检查。</b><p>测试里很大一部分是"参数不对要返回 -1"。这些检查最好写，分最多。</p></div>
+</div>
+<p><b>一行 <code>return -1;</code> 实测能拿多少分：</b></p>
+<table class="gt"><tr><th>题</th><th>空白模板</th><th>只写 <code>return -1;</code></th><th>满分</th></tr>
+<tr><td>sys_mprotect</td><td>编译失败 = 0</td><td><b>14 / 22</b></td><td>22</td></tr>
+<tr><td>sys_symlink</td><td>编译失败 = 0</td><td><b>15 / 19</b></td><td>19</td></tr>
+<tr><td>policy_pick</td><td>编译失败 = 0</td><td><b>3 / 8</b></td><td>8</td></tr>
+</table>
+<p class="note">为什么：测试会喂很多不合法的参数（地址没对齐、长度为 0、文件已存在……），正确答案就是返回 -1。</p>
+<p><b>⚠️ 但是 <code>void</code> 函数不能写 <code>return -1;</code>：</b>会报 <code>'return' with a value, in function returning void</code>，整题 0 分。看函数名前面那个词：<code>int</code>/<code>uint64</code> 写 <code>return -1;</code>，<code>void</code> 什么都不写。</p>
+</section>
+
+<section id="g2" class="gsec"><h3>② 抢分顺序表（从上往下做）</h3><p>上面的题短、套路固定、能拿满分。考场上也一样：<b>先扫一遍所有题，先做最短的</b>。</p><table class="gt route"><tr><th>#</th><th>题</th><th>要写多少</th><th>实测能拿</th><th>关键</th><th></th></tr>
+<tr><td>1</td><td>inode 布局：填 4 个宏</td><td>约 5 行，只填数字和宏</td><td><b>10/10</b></td><td>纯算术：<code>NDIRECT 10</code>，<code>addrs[NDIRECT+3]</code></td><td><a href="#" class="golink" data-go="a4layout">去练 →</a></td></tr>
+<tr><td>2</td><td>policy_boost_due / policy_boost</td><td>约 6 行</td><td><b>10/10</b></td><td><code>if</code> + <code>%</code> + 两个赋值</td><td><a href="#" class="golink" data-go="p2boost">去练 →</a></td></tr>
+<tr><td>3</td><td>policy_tick</td><td>约 12 行</td><td><b>14/14</b></td><td><code>s-&gt;used++</code>，用满就降级、清零</td><td><a href="#" class="golink" data-go="p2tick">去练 →</a></td></tr>
+<tr><td>4</td><td>policy_pick</td><td>约 12 行</td><td><b>8/8（<code>return -1</code> 就有 3/8）</b></td><td>一个 <code>for</code> 找最小的</td><td><a href="#" class="golink" data-go="p2pick">去练 →</a></td></tr>
+<tr><td>5</td><td>有界缓冲：结构体 + init</td><td>约 25 行，照抄字段</td><td><b>13/13</b></td><td>结构体字段 + <code>sem_init</code> / <code>pthread_mutex_init</code></td><td><a href="#" class="golink" data-go="p1bbinit">去练 →</a></td></tr>
+<tr><td>6</td><td>读写锁：结构体 + init</td><td>约 25 行，照抄字段</td><td><b>10/10</b></td><td>同上，换几个名字</td><td><a href="#" class="golink" data-go="p1rwstruct">去练 →</a></td></tr>
+<tr><td>7</td><td>monitor 读写锁：结构体 + init</td><td>约 25 行，照抄字段</td><td><b>10/10</b></td><td>同上</td><td><a href="#" class="golink" data-go="p1rwminit">去练 →</a></td></tr>
+<tr><td>8</td><td>有界缓冲：put / take</td><td>约 20 行</td><td><b>13/13</b></td><td>口诀：等空位 → 锁 → 放 → 解锁 → 加盘子</td><td><a href="#" class="golink" data-go="p1bbput">去练 →</a></td></tr>
+<tr><td>9</td><td>读写锁</td><td>约 25 行</td><td><b>12/12（空着能编译 5/12）</b></td><td>直接套 ⑥C 的万能读写锁</td><td><a href="#" class="golink" data-go="p1rw">去练 →</a></td></tr>
+<tr><td>10</td><td>sys_symlink</td><td>约 15 行</td><td><b>19/19（<code>return -1</code> 就有 15/19）</b></td><td><code>begin_op</code> … <code>end_op</code> 夹住</td><td><a href="#" class="golink" data-go="a4symlink">去练 →</a></td></tr>
+<tr><td>11</td><td>sys_mprotect</td><td>约 30 行</td><td><b>22/22（<code>return -1</code> 有 14/22，加 3 个检查有 16/22）</b></td><td>先写参数检查</td><td><a href="#" class="golink" data-go="p3mprotect">去练 →</a></td></tr>
+<tr><td>12</td><td>vmfault</td><td>约 10 行</td><td><b>19/19（简化版 17/19）</b></td><td>kalloc → memset → mappages</td><td><a href="#" class="golink" data-go="p3vmfault">去练 →</a></td></tr>
+<tr><td>13</td><td>monitor 读写锁（写者优先）</td><td>约 40 行</td><td><b>13/13（空着 6/13，万能模板 10/13）</b></td><td>套 ⑥C 的模板</td><td><a href="#" class="golink" data-go="p1rwm">去练 →</a></td></tr>
+<tr><td>14</td><td>fork + pipe</td><td>约 20 行</td><td><b>看输出</b></td><td>课上代码，见 ⑥</td><td><a href="#" class="golink" data-go="lpipe">去练 →</a></td></tr>
+<tr><td>15</td><td>pthread 求和</td><td>约 20 行</td><td><b>看输出</b></td><td>课上代码，见 ⑥</td><td><a href="#" class="golink" data-go="lpthread">去练 →</a></td></tr>
+</table>
+<p><b>剩下的难题（bmap、itrunc、open、uvmcopy、exec、配套修改）：不要硬写。</b>只保证起始代码能编译，然后只改你看得懂的几行。实测：</p>
+<ul>
+<li>sys_open 只交起始代码：<b>11 / 20</b></li>
+<li>P3 配套修改只交起始代码：<b>11 / 19</b></li>
+<li>itrunc 只交起始代码：<b>6 / 9</b></li>
+</ul>
+<p class="note">也就是说：<b>别人给的代码别删</b>。你乱改改到编译不过，反而把这些白送的分丢了。改之前先编译一次，记住"现在能过几个"，改完分数掉了就撤回（⌘/Ctrl+Z）。</p>
+</section>
+
+<section id="g3" class="gsec"><h3>③ 只要会这些 C（其他都不用）</h3>
+<p>考卷会给函数名、参数、API 说明。你只需要能把它们<b>按顺序拼起来</b>。下面每一条右边是写错时 gcc 会报的错，考场上看到就知道是哪里错。</p>
+<table class="gt syn"><tr><th>要做的事</th><th>写法</th><th>写错时 gcc 报</th></tr>
+<tr><td>声明变量</td><td><code>int n;</code>　<code>uint64 addr;</code>　<code>struct buf *bp;</code></td><td><code>'x' undeclared</code>：没声明就用了</td></tr>
+<tr><td>如果……就……</td><td><code>if (n &lt; 0) return -1;</code></td><td><code>expected ';' before</code>：上一行漏分号</td></tr>
+<tr><td>如果……否则……</td><td><code>if (a) { … } else { … }</code></td><td><code>expected declaration or statement at end of input</code>：<code>{</code> <code>}</code> 没配对</td></tr>
+<tr><td>循环 n 次</td><td><code>for (int i = 0; i &lt; n; i++) { … }</code></td><td>—</td></tr>
+<tr><td>条件成立就一直等</td><td><code>while (rw-&gt;AW &gt; 0) pthread_cond_wait(&amp;rw-&gt;ok, &amp;rw-&gt;m);</code></td><td>—</td></tr>
+<tr><td>返回</td><td><code>return 0;</code>　<code>return -1;</code></td><td><code>control reaches end of non-void function</code>：有的路径没 return</td></tr>
+<tr><td><b>指针</b>访问成员</td><td><code>q-&gt;count</code>（变量是 <code>bb_t *q</code>，带 <code>*</code>）</td><td><code>'q' is a pointer; did you mean to use '-&gt;'?</code></td></tr>
+<tr><td><b>结构体本身</b>访问成员</td><td><code>entry[i].level</code>（数组元素、普通变量用 <code>.</code>）</td><td><code>invalid type argument of '-&gt;'</code></td></tr>
+<tr><td>传地址（API 要 <code>*</code> 参数时）</td><td><code>sem_wait(&amp;q-&gt;empty);</code>　<code>argint(0, &amp;n);</code></td><td><code>incompatible type for argument</code>：漏了 <code>&amp;</code></td></tr>
+<tr><td>取指针指向的值</td><td><code>*pte</code>　（<code>pte_t *pte</code>）</td><td>—</td></tr>
+<tr><td>取余（环形下标）</td><td><code>q-&gt;tail = (q-&gt;tail + 1) % q-&gt;cap;</code></td><td>不取余就越界 → <code>CRASH</code></td></tr>
+<tr><td>位运算：有没有某一位</td><td><code>if ((*pte &amp; PTE_V) == 0)</code>　<b>括号不能少</b></td><td><code>suggest parentheses</code>：<code>==</code> 比 <code>&amp;</code> 先算</td></tr>
+<tr><td>位运算：加上一位 / 去掉一位</td><td><code>perm |= PTE_W;</code>　<code>*pte &amp;= ~PTE_W;</code></td><td>—</td></tr>
+<tr><td>并且 / 或者</td><td><code>&amp;&amp;</code>　<code>||</code>（两个符号）；<code>!x</code> 是"不是"</td><td>—</td></tr>
+<tr><td>空指针</td><td><code>if (q == NULL) return -1;</code>（xv6 内核里写 <code>== 0</code>）</td><td>—</td></tr>
+<tr><td>强制转换</td><td><code>a = (uint *)bp-&gt;data;</code>　<code>mem = (uint64)kalloc();</code></td><td><code>makes integer from pointer without a cast</code></td></tr>
+<tr><td>结构体定义结尾</td><td><code>typedef struct { … } bb_t;</code>　<b>最后有分号</b></td><td><code>expected ';'</code></td></tr>
+<tr><td>不用的参数（消警告）</td><td><code>(void)s;</code></td><td><code>unused parameter 's'</code></td></tr>
+</table>
+<p><b><code>-&gt;</code> 还是 <code>.</code>，只看一件事：</b>这个变量声明的时候有没有 <code>*</code>。有 <code>*</code>（<code>bb_t *q</code>、<code>struct proc *p</code>）就用 <code>-&gt;</code>；没有（<code>entry[i]</code>、<code>args[i]</code>、<code>bb_t q</code>）就用 <code>.</code>。</p>
+<p><b><code>&amp;</code> 要不要加：</b>看 API 说明，参数类型带 <code>*</code>（比如 <code>sem_wait(sem_t *s)</code>），而你手上的是结构体里的成员本身（<code>q-&gt;empty</code>），就加 <code>&amp;</code>。</p>
+</section>
+
+<section id="g4" class="gsec"><h3>④ 终端命令：考场只需要这几个</h3>
+<p>考卷会给测试命令，你照着打就行。下面是你可能需要的全部：</p>
+<table class="gt"><tr><th>命令</th><th>干什么</th></tr>
+<tr><td><code>ls</code></td><td>看当前文件夹里有什么</td></tr>
+<tr><td><code>cd 文件夹名</code>　<code>cd ..</code></td><td>进入文件夹 / 回到上一层</td></tr>
+<tr><td><code>pwd</code></td><td>我现在在哪个文件夹</td></tr>
+<tr><td><code>make</code>　或考卷给的命令</td><td>编译。看到 <code>error</code> 就去改，没 error 就能跑</td></tr>
+<tr><td><code>make qemu</code></td><td>启动 xv6。退出：先按 <kbd>Ctrl</kbd>+<kbd>A</kbd>，松开，再按 <kbd>X</kbd></td></tr>
+<tr><td><code>./test_xxx</code></td><td>运行当前文件夹里的程序（前面要有 <code>./</code>）</td></tr>
+<tr><td><kbd>↑</kbd></td><td>调出上一条命令，不用重打</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>程序卡住了（死锁、死循环），强制停下</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>自动补全文件名</td></tr>
+<tr><td><code>grep -n "walk(" kernel/*.c</code></td><td>在源码里搜一个函数名，看别人是怎么调用的，照抄</td></tr>
+</table>
+<p><b>考场循环：</b>改几行 → 保存 → 按 <kbd>↑</kbd> 再跑一次测试命令 → 看 PASS 多了还是少了。</p>
+</section>
+
+<section id="g5" class="gsec"><h3>⑤ 报错怎么看</h3>
+<pre class="gcode"><code>kernel/sysproc.c:<b>12</b>:<b>7</b>: <b>error</b>: 'addr' undeclared (first use in this function)</code></pre>
+<ul>
+<li><b>文件名:行号:列号</b>，直接去第 12 行第 7 个字符。</li>
+<li><b>只看第一条 error</b>。后面的经常是第一条连带出来的，改完第一条重新编译，可能全没了。</li>
+<li><code>warning</code> 在 xv6 里也算错（<code>-Werror</code>），也要改。</li>
+<li>报错的行号有时在错误的<b>下一行</b>：漏分号时，gcc 到下一行才发现。</li>
+</ul>
+<p><b>测试结果里的几个词：</b></p>
+<table class="gt"><tr><th>看到</th><th>意思</th><th>先查</th></tr>
+<tr><td><code>[PASS]</code> / <code>[FAIL]</code></td><td>这个测试点过了 / 没过</td><td>FAIL 后面会写期望值和实际值</td></tr>
+<tr><td><code>TIMEOUT</code></td><td>程序卡住了，大多是死锁</td><td>锁有没有忘了 unlock；<code>sem_wait</code> 和 <code>lock</code> 顺序反了</td></tr>
+<tr><td><code>CRASH</code> / <code>Segmentation fault</code></td><td>访问了不该访问的内存</td><td>下标越界（忘了 <code>%</code>）；指针是 NULL；忘了 <code>calloc</code></td></tr>
+<tr><td><code>panic</code></td><td>xv6 内核自己喊停</td><td>panic 后面的那句话会告诉你哪个检查没过</td></tr>
+</table>
+<p class="note">这个网站的练习题，报错下面都有中文解释，多练几次就眼熟了。</p>
+</section>
+
+<section id="g6" class="gsec"><h3>⑥ 万能模板（都在这个网站上实测过）</h3>
+<h4>A. 有界缓冲 put / take（13/13）</h4><p>口诀：<b>put = 等空位 → 锁 → 放 tail → 解锁 → 加盘子</b>。take 把 empty/full 对调、tail 换 head、++ 换 --。</p>
+<pre class="gcode"><code>void bb_put(bb_t *q, food_tray_t *tray) {
+  sem_wait(&amp;q-&gt;empty);
+  pthread_mutex_lock(&amp;q-&gt;m);
+  q-&gt;buf[q-&gt;tail] = tray;
+  q-&gt;tail = (q-&gt;tail + 1) % q-&gt;cap;
+  q-&gt;count++;
+  pthread_mutex_unlock(&amp;q-&gt;m);
+  sem_post(&amp;q-&gt;full);
+}
+
+food_tray_t *bb_take(bb_t *q) {
+  sem_wait(&amp;q-&gt;full);
+  pthread_mutex_lock(&amp;q-&gt;m);
+  food_tray_t *t = q-&gt;buf[q-&gt;head];
+  q-&gt;head = (q-&gt;head + 1) % q-&gt;cap;
+  q-&gt;count--;
+  pthread_mutex_unlock(&amp;q-&gt;m);
+  sem_post(&amp;q-&gt;empty);
+  return t;
+}
+
+int bb_count(bb_t *q) {
+  pthread_mutex_lock(&amp;q-&gt;m);      // 读也要加锁
+  int c = q-&gt;count;
+  pthread_mutex_unlock(&amp;q-&gt;m);
+  return c;
+}</code></pre>
+<p><a href="#" class="golink" data-go="p1bbput">去练这题 →</a></p>
+<h4>B. 结构体 + init / destroy（三道 init 题全是 10/10 或 13/13）</h4><p>套路：<b>指针为空 → return -1；每个锁/条件变量/信号量调用一次 init；每个计数器 = 0；return 0</b>。destroy 反过来，每个调用一次 destroy，最后 <code>free</code>。</p>
+<pre class="gcode"><code>int bb_init(bb_t *q, int capacity) {
+  if (q == NULL || capacity &lt;= 0) return -1;
+  q-&gt;buf = calloc(capacity, sizeof(food_tray_t *));
+  q-&gt;cap = capacity;
+  q-&gt;head = 0;
+  q-&gt;tail = 0;
+  q-&gt;count = 0;
+  sem_init(&amp;q-&gt;empty, 0, capacity);   // 空位：一开始 = 容量
+  sem_init(&amp;q-&gt;full, 0, 0);           // 盘子：一开始 = 0
+  pthread_mutex_init(&amp;q-&gt;m, NULL);
+  return 0;
+}
+
+void bb_destroy(bb_t *q) {
+  if (q == NULL) return;
+  sem_destroy(&amp;q-&gt;empty);
+  sem_destroy(&amp;q-&gt;full);
+  pthread_mutex_destroy(&amp;q-&gt;m);
+  free(q-&gt;buf);
+}</code></pre>
+<p class="note">三种东西的 init 写法：<code>pthread_mutex_init(&amp;x, NULL)</code>、<code>pthread_cond_init(&amp;x, NULL)</code>、<code>sem_init(&amp;x, 0, 初值)</code>。bool 字段写 <code>= false</code>。</p>
+<p><a href="#" class="golink" data-go="p1bbinit">去练 bb_init →</a>　<a href="#" class="golink" data-go="p1rwstruct">去练 rw_init →</a>　<a href="#" class="golink" data-go="p1rwminit">去练 rwm_init →</a></p>
+<h4>C. 万能读写锁（p1rw 12/12，p1rwm 改名后 10/13）</h4><p>只用一把锁 + 一个条件变量。读者：<b>有人在写就等</b>；写者：<b>有人在写或在读就等</b>；任何人离开都 <code>broadcast</code> 叫醒所有人重新检查。</p>
+<pre class="gcode"><code>void rw_rlock(rwlock_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  while (rw-&gt;writer_active)
+    pthread_cond_wait(&amp;rw-&gt;ok_to_read, &amp;rw-&gt;m);
+  rw-&gt;readers++;
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rw_runlock(rwlock_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  rw-&gt;readers--;
+  pthread_cond_broadcast(&amp;rw-&gt;ok_to_read);
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rw_wlock(rwlock_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  while (rw-&gt;writer_active || rw-&gt;readers &gt; 0)
+    pthread_cond_wait(&amp;rw-&gt;ok_to_read, &amp;rw-&gt;m);
+  rw-&gt;writer_active = true;
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rw_wunlock(rwlock_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  rw-&gt;writer_active = false;
+  pthread_cond_broadcast(&amp;rw-&gt;ok_to_read);
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}</code></pre>
+<p>每个函数都是同一个形状：<b>lock → (while 条件 wait) → 改计数 → (broadcast) → unlock</b>。<a href="#" class="golink" data-go="p1rw">去练这题 →</a></p>
+<p>monitor 版本（p1rwm）同一个形状：<code>readers</code> 换成 <code>AR</code>，<code>writer_active</code> 换成 <code>AW</code>，写者在 <code>ok_to_write</code> 上等。下面这段实测 <b>10 / 13</b>（写者优先和批次那 3 个测试点没管）：</p>
+<pre class="gcode"><code>void rwm_rlock(rwlock_monitor_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  while (rw-&gt;AW &gt; 0)
+    pthread_cond_wait(&amp;rw-&gt;ok_to_read, &amp;rw-&gt;m);
+  rw-&gt;AR++;
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rwm_runlock(rwlock_monitor_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  rw-&gt;AR--;
+  if (rw-&gt;AR == 0)
+    pthread_cond_signal(&amp;rw-&gt;ok_to_write);
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rwm_wlock(rwlock_monitor_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  rw-&gt;WW++;
+  while (rw-&gt;AW &gt; 0 || rw-&gt;AR &gt; 0)
+    pthread_cond_wait(&amp;rw-&gt;ok_to_write, &amp;rw-&gt;m);
+  rw-&gt;WW--;
+  rw-&gt;AW = 1;
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}
+
+void rwm_wunlock(rwlock_monitor_t *rw) {
+  pthread_mutex_lock(&amp;rw-&gt;m);
+  rw-&gt;AW = 0;
+  pthread_cond_broadcast(&amp;rw-&gt;ok_to_read);
+  pthread_cond_signal(&amp;rw-&gt;ok_to_write);
+  pthread_mutex_unlock(&amp;rw-&gt;m);
+}</code></pre>
+<p><a href="#" class="golink" data-go="p1rwm">去练 monitor 版 →</a></p>
+<h4>D. 系统调用（xv6 内核）：取参数 → 检查 → 干活 → return 0</h4>
+<pre class="gcode"><code>uint64
+sys_mprotect(void)
+{
+  uint64 addr, len;
+  int prot;
+  argaddr(0, &amp;addr);        // 第 0 个参数是地址
+  argaddr(1, &amp;len);
+  argint(2, &amp;prot);         // 第 2 个参数是 int
+  if (addr % PGSIZE != 0 || len == 0)          // 每一条&quot;不合法&quot;都 return -1
+    return -1;
+  if ((prot &amp; PROT_WRITE) &amp;&amp; (prot &amp; PROT_EXEC))
+    return -1;
+  if (addr + len &gt; myproc()-&gt;sz)
+    return -1;
+  // …… 真正干活的部分，写不出来就先空着
+  return 0;
+}</code></pre>
+<p>这样写实测 <b>16 / 22</b>（完整答案 22/22）。<b>题目里每一句 "return -1 if …" 都翻译成一个 <code>if</code></b>，这是最划算的分。<a href="#" class="golink" data-go="p3mprotect">去练这题 →</a></p>
+<h4>E. 文件系统系统调用：begin_op 和 end_op 一定成对</h4>
+<pre class="gcode"><code>uint64
+sys_symlink(void)
+{
+  char target[MAXPATH], path[MAXPATH];
+  struct inode *ip;
+  int n;
+  if ((n = argstr(0, target, MAXPATH)) &lt; 0 || argstr(1, path, MAXPATH) &lt; 0)
+    return -1;                  // 还没 begin_op，直接 return
+  begin_op();
+  ip = create(path, T_SYMLINK, 0, 0);
+  if (ip == 0) {
+    end_op();                   // 出错也要 end_op 再 return
+    return -1;
+  }
+  writei(ip, 0, (uint64)target, 0, n + 1);
+  iunlockput(ip);
+  end_op();
+  return 0;
+}</code></pre>
+<p>实测 <b>16 / 19</b>。规则就一条：<b><code>begin_op()</code> 之后的每一个 <code>return</code> 前面都要有 <code>end_op()</code></b>；拿到加锁的 inode 后，return 前要 <code>iunlockput(ip)</code>。<a href="#" class="golink" data-go="a4symlink">去练这题 →</a></p>
+<h4>F. 缺页分配：kalloc → memset → mappages</h4>
+<pre class="gcode"><code>  mem = (uint64)kalloc();              // 要一页物理内存
+  if (mem == 0)
+    return 0;
+  memset((void *)mem, 0, PGSIZE);      // 清零
+  if (mappages(pagetable, va, PGSIZE, mem, PTE_W | PTE_U | PTE_R) != 0) {
+    kfree((void *)mem);                // 失败要还回去
+    return 0;
+  }
+  return mem;</code></pre>
+<p>vmfault 里判断条件只写 <code>if (va &gt;= psz) return 0;</code>，再接上面这段，实测 <b>17 / 19</b>。<a href="#" class="golink" data-go="p3vmfault">去练这题 →</a></p>
+<h4>G. 课上：fork + pipe，pthread</h4>
+<pre class="gcode"><code>int fd[2];
+pipe(fd);                 // fd[0] 读，fd[1] 写
+if (fork() == 0) {        // 子进程
+  close(fd[1]);           // 不写就关写端
+  read(fd[0], buf, sizeof(buf) - 1);
+  exit(0);
+}
+close(fd[0]);             // 父进程不读就关读端
+write(fd[1], msg, strlen(msg));
+close(fd[1]);
+wait(NULL);               // 等子进程</code></pre>
+<pre class="gcode"><code>pthread_t th[T];
+for (int i = 0; i &lt; T; i++)
+  pthread_create(&amp;th[i], NULL, worker, &amp;args[i]);   // 线程 id 的地址, NULL, 函数名, 参数的地址
+for (int i = 0; i &lt; T; i++)
+  pthread_join(th[i], NULL);                        // 等它结束</code></pre>
+<p><a href="#" class="golink" data-go="lpipe">去练 pipe →</a>　<a href="#" class="golink" data-go="lpthread">去练 pthread →</a></p>
+</section>
+<section id="g7" class="gsec"><h3>⑦ 报告题和简答题：能写出来的保底句</h3>
+<p>同学打听到的是<b>全是代码题、没有概念题</b>，所以这部分优先级最低，代码练完再看。万一真出了简答，用这个公式，一般都能拿一部分分：</p>
+<p class="formula"><b>一句定义（是什么）+ 一句原因（为什么）+ 一个数字或例子</b></p>
+<p>下面每题给 2～3 句<b>简单英文</b>，背意思就行，不用一字不差。</p>
+
+<details class="gqa"><summary>RR：ready 和 sleep 的区别、派发次数 80 和 20</summary><p>Ready means the process can run but is waiting for the CPU. Sleep means the process is blocked and cannot run. For Job 2: 6 + 9 + 17 = 32 = elapsed.</p><p>Job 0 never sleeps, so it only leaves the CPU when its quantum is used up. 80 / 1 = 80 dispatches, 80 / 4 = 20 dispatches.</p><p><a href="#" class="golink" data-go="p2q1">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>MLFQ：boost 之后又降级、睡眠保不住 Q0</summary><p>A boost moves the job back to Q0 with a new 2-tick budget, but the job is still CPU-bound, so it uses the 2 ticks quickly and is demoted again.</p><p>Sleeping does not reset &quot;used&quot;. The used ticks add up across wakeups, so after 2 rounds Job 2 reaches the limit and is demoted.</p><p><a href="#" class="golink" data-go="p2q5">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>inode 块号计算</summary><p>Each indirect block holds 1024 / 4 = 256 block numbers. Blocks 0–9 are direct, 10–265 use addrs[10], 266–65801 use addrs[11], 65802–131337 use addrs[12].</p><p>For a doubly-indirect block: offset = bn − 266, slot = 11 + offset / 65536, r = offset % 65536, first index = r / 256, second index = r % 256. Max = 10 + 256 + 2 × 65536 = 131338.</p><p><a href="#" class="golink" data-go="a4q1">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>符号链接解析</summary><p>The third symlink call returns −1 because /link1 already exists; symlink does not overwrite it.</p><p>open(&quot;/link2&quot;) follows /link2 → /link1 → /data/original. With O_NOFOLLOW, the kernel does not follow the link and opens the symlink inode /link2 itself.</p><p><a href="#" class="golink" data-go="a4q2">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>PTE 各位的含义、特殊页的权限</summary><p>V = valid, R = read, W = write, X = execute, U = user mode can access, A = accessed, D = dirty (written). The hardware sets A and D when the page is accessed or written.</p><p>The guard page has no U bit, so any user access faults. TRAPFRAME and TRAMPOLINE are only used by the kernel, so they have no U. USYSCALL has U so the user can read it directly.</p><p><a href="#" class="golink" data-go="p3t1">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>sbrk 和 sbrklazy、缺页路径、USYSCALL</summary><p>sbrk allocates and maps the pages immediately. sbrklazy only increases p-&gt;sz; the page is allocated on the first access: page fault → usertrap → vmfault → kalloc, memset, mappages → retry the instruction.</p><p>USYSCALL is a page shared with the user that stores the pid, so ugetpid() is just a memory read with no system call. It is like vDSO in Linux.</p><p><a href="#" class="golink" data-go="p3t1b">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>scause、stval、sepc，进程怎么被杀</summary><p>scause 15 is a store page fault and 13 is a load page fault. stval is the faulting virtual address; sepc is the address of the faulting instruction.</p><p>The guard page has no U bit, so the permission check fails and it is reported as a page fault. usertrap prints the error → setkilled(p) → kexit(-1) → the parent&#x27;s wait gets status −1.</p><p><a href="#" class="golink" data-go="p3t2">去看这题的完整解析 →</a></p></details>
+<details class="gqa"><summary>同一个栈地址为什么不冲突、ASLR、mprotect 两遍循环</summary><p>Each process has its own page table, so the same virtual address maps to a different physical page. ASLR randomizes addresses so attackers cannot guess where the stack is.</p><p>mprotect checks all pages in the first loop and changes them in the second, so a failure changes nothing. sfence.vma flushes the TLB, which still caches the old permissions.</p><p><a href="#" class="golink" data-go="p3t4">去看这题的完整解析 →</a></p></details>
+<h4>往年卷的概念题（复习笔记第六部分），每题一句话版</h4>
+<table class="gt"><tr><th>考点</th><th>保底一句话</th></tr><tr><td>Process vs thread</td><td>A process has its own address space; threads in the same process share memory and files, but each thread has its own registers and stack.</td></tr><tr><td>Dual mode</td><td>The CPU has kernel mode and user mode. Privileged instructions only run in kernel mode, so user programs must use system calls. This protects the OS.</td></tr><tr><td>Race condition</td><td>The result depends on the timing of threads that access shared data at the same time, and at least one of them writes. Example: two threads do counter++.</td></tr><tr><td>fork()</td><td>Returns the child&#x27;s PID in the parent, 0 in the child, −1 on error. The child gets a copy of the memory; open file descriptors are shared.</td></tr><tr><td>有界缓冲：把 wait(empty) 和 lock 对调</td><td>It can deadlock: when the buffer is full, a producer holds the lock and waits for an empty slot, but the consumer needs the lock to remove an item.</td></tr><tr><td>有界缓冲：去掉 mutex</td><td>Not correct with multiple producers: two producers can write the same slot (tail) and one item is lost.</td></tr><tr><td>MLFQ</td><td>Jobs that give up the CPU early stay in high-priority queues, so interactive jobs get fast response; CPU-bound jobs sink to low queues. Problems: starvation and gaming.</td></tr><tr><td>死锁</td><td>With one instance per resource, a cycle in the resource allocation graph means deadlock. Fix: kill one process or take away a resource.</td></tr><tr><td>多级页表</td><td>Second-level tables are only allocated for regions that are used, so a sparse address space needs much less memory than a flat table. Cost: more memory accesses, hidden by the TLB.</td></tr><tr><td>inode vs FAT</td><td>inode: direct and indirect pointers, fast random access. FAT: a linked list of blocks, simple, but random access must walk the chain.</td></tr><tr><td>Journaling</td><td>Write the changes to a log first, then commit. After a crash, replay committed transactions and discard incomplete ones, so the file system stays consistent.</td></tr></table>
+<p class="note">手算题（页面置换表、Clock、MLFQ 轨迹、EAT）在复习笔记第六部分有完整表格。如果真的考简答，先写一句"Assume …"写明假设，再按假设算，一般都给分。</p>
+</section></div>
+ </section>
  <section id="vCode">
   <div class="plan">
    <div><b>第 1 天</b><p>P2 调度（5 个小函数 + 2 道报告题）→ P1 读写锁、monitor、有界缓冲区。</p></div>
@@ -2641,12 +2980,26 @@ function setView(v) {
   S.view = v; save();
   $('vCode').classList.toggle('hide', v !== 'code');
   $('vGrill').classList.toggle('hide', v !== 'grill');
+  $('vGuide').classList.toggle('hide', v !== 'guide');
+  $('tabGuide').setAttribute('aria-selected', v === 'guide');
   $('tabCode').setAttribute('aria-selected', v === 'code');
   $('tabGrill').setAttribute('aria-selected', v === 'grill');
   if (v === 'grill') renderGrill();
 }
 $('tabCode').addEventListener('click', () => setView('code'));
 $('tabGrill').addEventListener('click', () => setView('grill'));
+$('tabGuide').addEventListener('click', () => setView('guide'));
+$('vGuide').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-go]');
+  if (a) {
+    ev.preventDefault();
+    const i = EX.findIndex(e => e.id === a.dataset.go);
+    if (i >= 0) { setView('code'); go(i); }
+    return;
+  }
+  const t = ev.target.closest('.gtoc a');
+  if (t) { ev.preventDefault(); document.querySelector(t.getAttribute('href'))?.scrollIntoView({behavior: 'smooth'}); }
+});
 
 addEventListener('claude:export', ev => ev.detail.setRows('#list', EX.map(e => ({
   '天': '第 ' + e.day + ' 天', '项目': e.proj, '题目': e.title, '文件': e.file, '已掌握': S.done[e.id] ? '是' : '否'
@@ -2659,7 +3012,8 @@ function start(d) {
   renderEx();
   if (!S.g) newGrill();
   $('sGrill').textContent = S.g.total ? Math.round(S.g.right / S.g.total * 100) + '%' : '–';
-  setView(S.view === 'grill' ? 'grill' : 'code');
+  if (!S.seenGuide) { S.seenGuide = 1; S.view = 'guide'; }
+  setView(['grill', 'guide'].includes(S.view) ? S.view : 'code');
 }
 window.claude?.hot?.snapshot?.(() => S);
 if (window.claude?.hot?.ready) window.claude.hot.ready(d => start(d && Object.keys(d).length ? d : null));
