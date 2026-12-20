@@ -7,6 +7,7 @@
 <meta name="claude:search" content="操作系统课程期末上机考试的练习页：按天排好的编程题和报告简答题，每题给出题面、框架代码和编辑区，可以分步看提示、检查关键点，再对照逐行注释的参考答案。另有一组找错快问，专练类型转换、指针、运算符优先级、宏和分号等 C 语言常错点。类似 LeetCode 式的刷题页。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5a6070,#9aa3b8);
@@ -53,7 +54,19 @@ aside{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}
 .task{background:var(--pale);border-left:4px solid var(--cob);padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px}
 .task p{margin:0 0 6px}.task p:last-child{margin:0}
 .task ul{margin:4px 0 0;padding-left:20px}
-textarea{width:100%;min-height:420px;resize:vertical;font-size:14px;line-height:1.5;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--ink);tab-size:2;white-space:pre;overflow:auto}
+textarea{width:100%;min-height:420px;resize:vertical;font-size:14px;line-height:1.5;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--ink);tab-size:2;white-space:pre-wrap;overflow:auto}
+.CodeMirror{height:auto;font-family:"JetBrains Mono",Menlo,monospace;font-size:14px;line-height:1.5;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--ink)}
+.CodeMirror-scroll{min-height:420px}
+.CodeMirror-gutters{background:var(--code);border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:var(--mute)}
+.CodeMirror-cursor{border-left:2px solid var(--ink)}
+.CodeMirror-focused{outline:3px solid #ff7a1a;outline-offset:2px}
+.CodeMirror-selected{background:light-dark(#d7e0ff,#2a3560)!important}
+.CodeMirror-matchingbracket{color:var(--ok)!important;font-weight:700;text-decoration:underline}
+.cm-keyword{color:light-dark(#0b3fd6,#8fa8ff)!important}.cm-type,.cm-variable-3{color:light-dark(#00708a,#5fd3e6)!important}
+.cm-string{color:light-dark(#a3360f,#ffb07a)!important}.cm-number{color:light-dark(#7a3fb0,#d6a8ff)!important}
+.cm-comment{color:light-dark(#6b7385,#7f889c)!important;font-style:italic}.cm-meta{color:light-dark(#8a5a00,#f0c060)!important}
+.cm-def{color:light-dark(#0b0d12,#e8ebf5)!important;font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;font-weight:600;font-size:15px}
 .btn:hover{border-color:var(--cob)}
@@ -136,8 +149,9 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
     <div class="meta"><span class="p" id="mProj"></span><span id="mFile"></span></div>
     <h2 id="eTitle"></h2>
     <div class="task" id="eTask"></div>
-    <label for="ed" class="note" id="edLabel">在下面的框架里写代码（Tab 键插入两个空格，内容会自动保存在这个浏览器里）</label>
+    <label for="qa" class="note" id="edLabel">在下面的框架里写代码（Tab 键插入两个空格，内容会自动保存在这个浏览器里）</label>
     <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <textarea id="qa" class="qa hide"></textarea>
     <div class="bar">
      <button class="btn pri" id="bCheck">检查关键点</button>
      <button class="btn" id="bHint">给我一个提示</button>
@@ -167,6 +181,10 @@ textarea.qa{white-space:pre-wrap;font-family:Inter,"PingFang SC",system-ui,sans-
  </section>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script>
 {
 const EX = [
@@ -1719,6 +1737,30 @@ function runChecks(ex, code) {
   });
 }
 
+let cm = null;
+function isQa() { return EX[S.cur].type === 'qa'; }
+function getVal() { return isQa() ? $('qa').value : (cm ? cm.getValue() : $('ed').value); }
+function setVal(v) {
+  const qa = isQa();
+  $('qa').classList.toggle('hide', !qa);
+  if (cm) cm.getWrapperElement().classList.toggle('hide', qa); else $('ed').classList.toggle('hide', qa);
+  if (qa) { $('qa').value = v; return; }
+  if (cm) { cm.setValue(v); cm.clearHistory(); setTimeout(() => cm.refresh(), 0); } else $('ed').value = v;
+}
+function initEditor() {
+  if (!window.CodeMirror) return;
+  cm = CodeMirror.fromTextArea($('ed'), {
+    mode: 'text/x-csrc', lineNumbers: true, lineWrapping: true,
+    indentUnit: 2, tabSize: 2, smartIndent: true, electricChars: true,
+    autoCloseBrackets: true, matchBrackets: true, viewportMargin: Infinity,
+    extraKeys: {
+      Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('  '),
+      'Shift-Tab': c => c.indentSelection('subtract')
+    }
+  });
+  cm.on('change', () => { if (!isQa()) { S.code[EX[S.cur].id] = cm.getValue(); save(); } });
+}
+
 function renderList() {
   let h = '', day = 0;
   EX.forEach((e, i) => {
@@ -1738,11 +1780,10 @@ function renderEx() {
   $('mFile').textContent = e.file;
   $('eTitle').textContent = e.title;
   $('eTask').innerHTML = e.task;
-  $('ed').value = S.code[e.id] != null ? S.code[e.id] : e.tpl;
   const qa = e.type === 'qa';
-  $('ed').classList.toggle('qa', qa);
-  $('ed').placeholder = qa ? '在这里写你的答案（考试可能要求用英文，关键词用英文写）' : '';
-  $('edLabel').textContent = qa ? '在下面写答案（内容会自动保存在这个浏览器里）' : '在下面的框架里写代码（Tab 键插入两个空格，内容会自动保存在这个浏览器里）';
+  setVal(S.code[e.id] != null ? S.code[e.id] : e.tpl);
+  $('qa').placeholder = '在这里写你的答案（考试可能要求用英文，关键词用英文写）';
+  $('edLabel').textContent = qa ? '在下面写答案（自动折行，内容会自动保存在这个浏览器里）' : '在下面的框架里写代码（括号和引号自动补全，回车自动缩进，Tab 缩进两格，内容自动保存在这个浏览器里）';
   $('ans').parentElement.classList.toggle('wrap', qa);
   $('ansTitle').textContent = qa ? '参考答案' : '参考答案（逐行注释）';
   $('chkNote').textContent = qa ? '检查只看答案里有没有提到关键概念和数字，写全了也建议对照一遍参考答案。' : '检查只看关键调用、顺序和常见写法，不会编译代码。通过了也建议对照一遍答案。';
@@ -1773,6 +1814,7 @@ $('list').addEventListener('click', ev => {
   const b = ev.target.closest('.item'); if (b) go(+b.dataset.i);
 });
 $('ed').addEventListener('input', () => { S.code[EX[S.cur].id] = $('ed').value; save(); });
+$('qa').addEventListener('input', () => { S.code[EX[S.cur].id] = $('qa').value; save(); });
 $('ed').addEventListener('keydown', ev => {
   if (ev.key === 'Tab' && !ev.shiftKey) {
     ev.preventDefault();
@@ -1782,7 +1824,7 @@ $('ed').addEventListener('keydown', ev => {
   }
 });
 $('bCheck').addEventListener('click', () => {
-  const r = runChecks(EX[S.cur], $('ed').value);
+  const r = runChecks(EX[S.cur], getVal());
   const ok = r.filter(x => x.ok).length;
   const ul = $('chk'); ul.innerHTML = '';
   r.forEach(x => { const li = document.createElement('li'); li.className = x.ok ? 'y' : 'n'; li.textContent = x.msg; ul.append(li); });
@@ -1880,6 +1922,7 @@ addEventListener('claude:export', ev => ev.detail.setRows('#list', EX.map(e => (
 
 function start(d) {
   load(d);
+  if (!cm) initEditor();
   renderEx();
   if (!S.g) newGrill();
   $('sGrill').textContent = S.g.total ? Math.round(S.g.right / S.g.total * 100) + '%' : '–';
