@@ -2405,9 +2405,33 @@ const hintOpts = {hint: hintFn, completeSingle: false, closeCharacters: /[\s()\[
     Up: (c, h) => { hintMoved = true; h.moveFocus(-1); },
     Down: (c, h) => { hintMoved = true; h.moveFocus(1); },
     Tab: (c, h) => h.pick(),
-    Enter: (c, h) => { if (hintMoved) h.pick(); else { h.close(); c.execCommand('newlineAndIndent'); } }
+    Enter: (c, h) => { if (hintMoved) h.pick(); else { h.close(); smartEnter(c); } }
   }};
 function showHint(c) { hintMoved = false; c.showHint(hintOpts); }
+/* 回车缩进：默认保持上一行缩进；只有行尾是 { ( [，或者是 if/for/while/else/do 这类控制语句才多缩进一级 */
+function codeOf(s) { return s.replace(/\/\/.*$/, '').replace(/\/\*.*?\*\//g, '').trim(); }
+function isHeader(s) { return /^(\}\s*)?(if|for|while|else\s+if|switch)\b.*\)$/.test(s) || /^(\}\s*)?else$/.test(s) || s === 'do'; }
+const indOf = s => s.match(/^\s*/)[0].length;
+function smartEnter(c) {
+  if (c.somethingSelected()) c.replaceSelection('');
+  const cur = c.getCursor(), line = c.getLine(cur.line);
+  const before = codeOf(line.slice(0, cur.ch)), rest = line.slice(cur.ch).replace(/^\s+/, '');
+  const base = indOf(line);
+  let n = base;
+  if (/[{(\[]$/.test(before) || isHeader(before)) n = base + 2;
+  else if (/;$/.test(before)) {
+    let p = cur.line - 1;
+    while (p >= 0 && !c.getLine(p).trim()) p--;
+    if (p >= 0 && isHeader(codeOf(c.getLine(p))) && indOf(c.getLine(p)) < base) n = indOf(c.getLine(p));
+  }
+  if (/^\}/.test(rest)) n = Math.max(0, n - 2);
+  c.operation(() => {
+    c.replaceRange('\n' + ' '.repeat(n) + rest, cur, {line: cur.line, ch: line.length});
+    const pl = c.getLine(cur.line);
+    if (/\s+$/.test(pl)) c.replaceRange(pl.replace(/\s+$/, ''), {line: cur.line, ch: 0}, {line: cur.line, ch: pl.length});
+    c.setCursor({line: cur.line + 1, ch: n});
+  });
+}
 function reformat(c) {
   const cur = c.getCursor();
   for (let i = 0; i < c.lineCount(); i++) c.indentLine(i, 'smart');
@@ -2421,6 +2445,7 @@ function initEditor() {
     Tab: c => c.somethingSelected() ? c.indentSelection('add') : c.replaceSelection('  '),
     'Shift-Tab': c => c.indentSelection('subtract'),
     'Ctrl-Space': showHint,
+    Enter: smartEnter,
     'Alt-Shift-Up': 'swapLineUp', 'Alt-Shift-Down': 'swapLineDown',
     'Ctrl-Alt-L': reformat
   };
